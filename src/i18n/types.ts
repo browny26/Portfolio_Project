@@ -1,5 +1,7 @@
 /** Shape of a locale dictionary: every string the site renders, plus its content. */
 
+import type { Locale } from "./config";
+
 export type CaseStudyImage = {
   src: string;
   alt: string;
@@ -91,8 +93,8 @@ export const contactSubjects = [
 export type ContactSubject = (typeof contactSubjects)[number];
 
 export type Dictionary = {
-  /** Public path of the CV for this locale, opened in a new tab wherever it is linked. */
-  cvUrl: string;
+  /** Accessible name of the link to the CV in each language, e.g. "CV in English (PDF)". */
+  cvLinkLabel: Record<Locale, string>;
 
   meta: {
     title: string;
@@ -139,7 +141,6 @@ export type Dictionary = {
       email: string;
       linkedin: string;
       cv: string;
-      cvValue: string;
       location: string;
       locationValue: string;
     };
@@ -199,7 +200,6 @@ export type Dictionary = {
       status: string;
       statusValue: string;
       cv: string;
-      cvValue: string;
     };
   };
 
@@ -257,7 +257,6 @@ export type Dictionary = {
     locationValue: string;
     socials: string;
     cv: string;
-    cvValue: string;
     formTitle: string;
     nameLabel: string;
     namePlaceholder: string;

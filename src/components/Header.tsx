@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { cvLinks, localeNames } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import { useIntroDone } from "./introSignal";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -31,7 +32,7 @@ function routeOf(pathname: string) {
 }
 
 export default function Header() {
-  const { t, href } = useI18n();
+  const { t, href, lang } = useI18n();
   const headerRef = useRef<HTMLElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const menuLinksRef = useRef<HTMLDivElement>(null);
@@ -57,6 +58,7 @@ export default function Header() {
     value: string;
     href?: string;
     external?: boolean;
+    links?: { text: string; href: string; ariaLabel: string }[];
   }[] = [
     { label: t.header.info.status, value: t.header.info.statusValue },
     {
@@ -72,9 +74,12 @@ export default function Header() {
     },
     {
       label: t.header.info.cv,
-      value: t.header.info.cvValue,
-      href: t.cvUrl,
-      external: true,
+      value: "",
+      links: cvLinks(lang).map(({ locale, href: link }) => ({
+        text: `${localeNames[locale]} ↗`,
+        href: link,
+        ariaLabel: t.cvLinkLabel[locale],
+      })),
     },
     { label: t.header.info.location, value: t.header.info.locationValue },
   ];
@@ -394,7 +399,7 @@ export default function Header() {
           }}
           className="md:justify-between"
         >
-          {menuInfo.map(({ label, value, href: link, external }) => (
+          {menuInfo.map(({ label, value, href: link, external, links }) => (
             <div
               key={label}
               style={{
@@ -409,7 +414,28 @@ export default function Header() {
               >
                 {label}
               </span>
-              {link ? (
+              {links ? (
+                <span style={{ display: "flex", gap: "1rem" }}>
+                  {links.map((l) => (
+                    <a
+                      key={l.href}
+                      href={l.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={l.ariaLabel}
+                      style={{
+                        fontSize: "0.85rem",
+                        color: "rgba(245,243,239,0.65)",
+                        fontWeight: 500,
+                        textDecoration: "none",
+                      }}
+                      className="hover:text-cream transition-colors"
+                    >
+                      {l.text}
+                    </a>
+                  ))}
+                </span>
+              ) : link ? (
                 <a
                   href={link}
                   target={external ? "_blank" : undefined}

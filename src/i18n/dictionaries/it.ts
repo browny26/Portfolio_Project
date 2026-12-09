@@ -688,9 +688,10 @@ const projects: Project[] = [
 ];
 
 const it: Dictionary = {
-  // TODO: sostituire con il CV in italiano quando disponibile
-  // (per ora punta alla versione inglese, l'unica presente in public/cv).
-  cvUrl: "/cv/LuisaCerinOgbeiwi_cv_en.pdf",
+  cvLinkLabel: {
+    it: "CV in italiano (PDF)",
+    en: "CV in inglese (PDF)",
+  },
 
   meta: {
     title: "Luisa Cerin Ogbeiwi — Software & AI Developer",
@@ -762,7 +763,6 @@ const it: Dictionary = {
       email: "Email",
       linkedin: "Linkedin",
       cv: "CV",
-      cvValue: "Apri il PDF ↗",
       location: "Sede",
       locationValue: "Gallarate, Italia",
     },
@@ -897,7 +897,6 @@ const it: Dictionary = {
       status: "Stato",
       statusValue: "Disponibile per nuove opportunità",
       cv: "CV",
-      cvValue: "Apri il PDF ↗",
     },
   },
 
@@ -1055,7 +1054,6 @@ const it: Dictionary = {
     locationValue: "Gallarate, Italia",
     socials: "Social",
     cv: "CV",
-    cvValue: "PDF",
     formTitle: "Scrivimi",
     nameLabel: "Nome *",
     namePlaceholder: "Il tuo nome",

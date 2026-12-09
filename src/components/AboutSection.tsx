@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Fragment, useEffect, useMemo, useRef } from "react";
 import ArrowLabel from "@/components/ArrowLabel";
 import { TransitionLink } from "@/components/PageTransition";
+import { cvLinks, localeNames } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -20,7 +21,7 @@ const WORD_LENGTH = 0.5;
  * one, closed by the facts.
  */
 export default function AboutSection({ full = false }: { full?: boolean }) {
-  const { t, href } = useI18n();
+  const { t, href, lang } = useI18n();
   const copy = full ? t.about : t.aboutTeaser;
   const sectionRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLParagraphElement>(null);
@@ -102,12 +103,24 @@ export default function AboutSection({ full = false }: { full?: boolean }) {
     return () => ctx.revert();
   }, []);
 
-  const facts = [
+  const facts: {
+    label: string;
+    value?: string;
+    live?: boolean;
+    links?: { text: string; href: string; ariaLabel: string }[];
+  }[] = [
     { label: t.about.facts.location, value: t.about.facts.locationValue },
     { label: t.about.facts.university, value: t.about.facts.universityValue },
     { label: t.about.facts.languages, value: t.about.facts.languagesValue },
     { label: t.about.facts.status, value: t.about.facts.statusValue, live: true },
-    { label: t.about.facts.cv, value: t.about.facts.cvValue, href: t.cvUrl },
+    {
+      label: t.about.facts.cv,
+      links: cvLinks(lang).map(({ locale, href: link }) => ({
+        text: `${localeNames[locale]} ↗`,
+        href: link,
+        ariaLabel: t.cvLinkLabel[locale],
+      })),
+    },
   ];
 
   return (
@@ -202,18 +215,24 @@ export default function AboutSection({ full = false }: { full?: boolean }) {
                 </TransitionLink>
               </div>
             )}
-            {full && facts.map(({ label, value, href: link, live }) => (
+            {full && facts.map(({ label, value, links, live }) => (
               <div key={label} className="about-fact">
                 <p className="label mb-1">{label}</p>
-                {link ? (
-                  <a
-                    href={link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link-underline text-sm font-medium text-cream hover:text-taupe transition-colors"
-                  >
-                    <ArrowLabel text={value} />
-                  </a>
+                {links ? (
+                  <p className="flex flex-wrap gap-x-4 gap-y-1">
+                    {links.map((l) => (
+                      <a
+                        key={l.href}
+                        href={l.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={l.ariaLabel}
+                        className="link-underline text-sm font-medium text-cream hover:text-taupe transition-colors"
+                      >
+                        <ArrowLabel text={l.text} />
+                      </a>
+                    ))}
+                  </p>
                 ) : (
                   <p className="text-sm font-medium text-cream">
                     {live && <span className="status-dot" aria-hidden="true" />}

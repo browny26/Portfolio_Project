@@ -1,3 +1,4 @@
+import { cvUrls } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { projectLinks } from "@/i18n/projectLinks";
 import type { Project } from "@/i18n/types";
@@ -85,7 +86,7 @@ export async function GET() {
     `- [About](${abs("/en/about")}) · [Chi sono](${abs("/it/about")})`,
     `- [Projects](${abs("/en/projects")}) · [Progetti](${abs("/it/projects")})`,
     `- [Contact](${abs("/en/contact")}) · [Contatti](${abs("/it/contact")})`,
-    `- [CV (PDF)](${abs(t.cvUrl)})`,
+    `- [CV (PDF, English)](${abs(cvUrls.en)}) · [CV (PDF, italiano)](${abs(cvUrls.it)})`,
     "",
   ].join("\n");
 

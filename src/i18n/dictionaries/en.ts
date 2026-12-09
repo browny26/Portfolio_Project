@@ -688,7 +688,10 @@ const projects: Project[] = [
 ];
 
 const en: Dictionary = {
-  cvUrl: "/cv/LuisaCerinOgbeiwi_cv_en.pdf",
+  cvLinkLabel: {
+    it: "CV in Italian (PDF)",
+    en: "CV in English (PDF)",
+  },
 
   meta: {
     title: "Luisa Cerin Ogbeiwi — Software & AI Developer",
@@ -758,7 +761,6 @@ const en: Dictionary = {
       email: "Email",
       linkedin: "Linkedin",
       cv: "CV",
-      cvValue: "Open PDF ↗",
       location: "Location",
       locationValue: "Gallarate, Italy",
     },
@@ -893,7 +895,6 @@ const en: Dictionary = {
       status: "Status",
       statusValue: "Open to work",
       cv: "CV",
-      cvValue: "Open PDF ↗",
     },
   },
 
@@ -1051,7 +1052,6 @@ const en: Dictionary = {
     locationValue: "Gallarate, Italy",
     socials: "Socials",
     cv: "CV",
-    cvValue: "PDF",
     formTitle: "Write to me",
     nameLabel: "Name *",
     namePlaceholder: "Your name",

@@ -4,6 +4,7 @@ import { sendContactMessage } from "@/app/[lang]/contact/actions";
 import ArrowLabel from "@/components/ArrowLabel";
 import Footer, { curtainAbove } from "@/components/Footer";
 import { useCurtainOpen } from "@/components/pageCurtain";
+import { cvLinks, localeNames } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import { contactSubjects, type ContactSubject } from "@/i18n/types";
 import gsap from "gsap";
@@ -273,7 +274,12 @@ export default function ContactContent() {
       href: "https://linkedin.com/in/luisa-cerin",
       handle: "luisa-cerin",
     },
-    { label: c.cv, href: t.cvUrl, handle: c.cvValue },
+    ...cvLinks(lang).map(({ locale, href }) => ({
+      label: `${c.cv} · ${localeNames[locale]}`,
+      href,
+      handle: "PDF",
+      ariaLabel: t.cvLinkLabel[locale],
+    })),
   ];
 
   const describedBy = (...ids: (string | false | undefined)[]) =>
@@ -404,10 +410,11 @@ export default function ContactContent() {
                     {c.socials}
                   </p>
                   <div className="flex flex-col">
-                    {socials.map(({ label, href, handle }) => (
+                    {socials.map(({ label, href, handle, ...rest }) => (
                       <a
                         key={label}
                         href={href}
+                        aria-label={"ariaLabel" in rest ? rest.ariaLabel : undefined}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="contact-link-row"

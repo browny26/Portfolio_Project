@@ -36,3 +36,17 @@ export const greetings: Record<Locale, string> = {
   it: "Ciao",
   en: "Hello",
 };
+
+/** Public path of the CV in each language. Both are linked everywhere the CV is. */
+export const cvUrls: Record<Locale, string> = {
+  it: "/cv/LuisaCerinOgbeiwi_cv_it.pdf",
+  en: "/cv/LuisaCerinOgbeiwi_cv_en.pdf",
+};
+
+/** Both CVs, the visitor's own language first. */
+export function cvLinks(lang: Locale): { locale: Locale; href: string }[] {
+  return [lang, ...locales.filter((l) => l !== lang)].map((locale) => ({
+    locale,
+    href: cvUrls[locale],
+  }));
+}
