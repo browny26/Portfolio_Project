@@ -48,18 +48,14 @@ export const caseMedia: Record<string, { cover: string; steps: string[] }> = {
   },
 };
 
-/** The gallery on the home page. Items without a slug lead to the project list. */
+/** The deck on the home page, one card per project in the list. Items without a slug lead to the project list. */
 export const gallery: { image: string; name: string; slug?: string }[] = [
   { image: home("newmann-laptop"), name: "Newmann", slug: "newmann" },
-  { image: home("sacith-design"), name: "Sacith", slug: "sacith" },
+  { image: home("sacith-devices"), name: "Sacith", slug: "sacith" },
   { image: home("atlas-laptop"), name: "Atlas", slug: "atlas" },
   { image: home("novavice"), name: "NovaVice" },
   { image: home("sacith-lab-laptop"), name: "Sacith Lab", slug: "sacith-lab" },
-  { image: home("monster"), name: "Monster" },
-  { image: home("sacith-mobile"), name: "Sacith", slug: "sacith" },
-  { image: home("atlas-services"), name: "Atlas", slug: "atlas" },
   { image: home("awwwards"), name: "Awwwards" },
-  { image: home("mountains"), name: "Mountains" },
 ];
 
 export const serviceMedia = {

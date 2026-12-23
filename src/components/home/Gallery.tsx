@@ -4,114 +4,177 @@ import { useI18n } from "@/i18n/provider";
 import Image from "next/image";
 import {
   useEffect,
-  useLayoutEffect,
+  useEffectEvent,
   useRef,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { gallery } from "../media";
-import { isStill, useFrameInView } from "../motion/hooks";
-import { Arrow } from "../motion/Text";
+import { isHeld, isStill, useFrameInView } from "../motion/hooks";
 import { TransitionLink } from "../PageTransition";
 
-const COUNT = gallery.length;
-/** Cards per second when nobody is touching it. */
-const DRIFT = 0.11;
+/** Seconds a card stays on top when nobody is touching the deck. */
+const STAY = 2.8;
+/** How far a thrown card goes before it slips under the others, in card widths. */
+const CLEAR = 1.06;
 
-/** Signed distance of a card from the centre, going round the short way. */
-const distance = (i: number, offset: number) => {
-  const d = (((i - offset) % COUNT) + COUNT) % COUNT;
-  return d > COUNT / 2 ? d - COUNT : d;
-};
+/** Where a card lies: offsets in percent of its own size, rotation in degrees. */
+type Pose = { x: number; y: number; r: number };
+
+/** One resting place per depth, from the top down. Deeper cards share the last. */
+const POSES: Pose[] = [
+  { x: 0, y: 0, r: -1.5 },
+  { x: 8, y: -3.6, r: 5 },
+  { x: -10, y: 4, r: -6 },
+  { x: 13, y: 5.5, r: 9 },
+  { x: -7, y: -5.5, r: -11 },
+];
+const poseAt = (depth: number) => POSES[Math.min(depth, POSES.length - 1)];
+
+const transform = ({ x, y, r }: Pose) =>
+  `translate(${x.toFixed(2)}%, ${y.toFixed(2)}%) rotate(${r.toFixed(2)}deg)`;
 
 /**
- * A row of work that swells towards the middle. It moves slowly by itself,
- * can be dragged, and follows the keyboard focus.
+ * A deck of work over the gradient. The top card can be thrown aside and goes
+ * back under the others; left alone, the deck deals itself. Starts squared up
+ * and fans out once it is on screen.
  */
 export default function Gallery() {
   const { t, href } = useI18n();
+  const deckRef = useRef<HTMLDivElement>(null);
+  const namesRef = useRef<HTMLParagraphElement>(null);
   const cursorRef = useRef<HTMLSpanElement>(null);
   const state = useRef({
-    offset: 0,
-    velocity: 0,
-    goal: null as number | null,
+    /** Card indexes, top first. A card in flight is not in here. */
+    order: gallery.map((_, i) => i),
+    poses: gallery.map((): Pose => ({ ...POSES[0] })),
+    flying: null as null | { card: number; side: number },
+    fanned: false,
+    hovered: false,
+    waited: 0,
+    side: 1,
     moved: 0,
     drag: null as null | {
       x: number;
-      offset: number;
-      time: number;
+      from: number;
       last: number;
+      time: number;
+      /** Pixels per millisecond. */
+      speed: number;
       captured: boolean;
     },
   });
 
-  const lay = (root: HTMLElement | null) => {
-    if (!root) return;
-    const W = root.clientWidth;
-    const small = W < 760;
-    const max = W * (small ? 0.64 : 0.317);
-    const min = W * (small ? 0.2 : 0.075);
-    const spread = small ? 1 : 1.55;
-    const gap = small ? 8 : 14;
-    const cards = [...root.querySelectorAll<HTMLElement>(":scope > a")]
-      .map((card, i) => {
-        const d = distance(i, state.current.offset);
-        const width =
-          min + (max - min) * Math.exp(-(d * d) / (spread * spread));
-        return { card, d, width, x: 0 };
-      })
-      .sort((a, b) => a.d - b.d);
-    let x = 0;
-    for (const item of cards) {
-      item.x = x;
-      x += item.width + gap;
-    }
-    const middle = cards.reduce((a, b) =>
-      Math.abs(b.d) < Math.abs(a.d) ? b : a,
-    );
-    const shift =
-      W / 2 - (middle.x + (middle.width + gap) * (0.5 - middle.d) - gap / 2);
-    for (const { card, width, x: left } of cards) {
-      const at = left + shift;
-      const top = ((max - width) * 1.25) / 2;
-      card.style.width = `${width.toFixed(1)}px`;
-      card.style.transform = `translate(${at.toFixed(1)}px, ${top.toFixed(1)}px)`;
-      card.style.visibility =
-        at > W + 40 || at + width < -40 ? "hidden" : "visible";
-      const name = card.lastElementChild as HTMLElement;
-      name.style.opacity = Math.max(
-        0,
-        Math.min(1, (width / max - 0.5) * 5),
-      ).toFixed(2);
+  const paint = () => {
+    const { order, poses } = state.current;
+    [...(deckRef.current?.children ?? [])].forEach((card, i) => {
+      const { style } = card as HTMLElement;
+      const depth = order.indexOf(i);
+      style.zIndex = String(depth < 0 ? order.length + 1 : order.length - depth);
+      style.transform = transform(poses[i]);
+    });
+  };
+
+  /** Shows the top card's name; the one before leaves upwards. */
+  const announce = () => {
+    [...(namesRef.current?.children ?? [])].forEach((name, i) => {
+      const on = i === state.current.order[0];
+      name.toggleAttribute("data-out", !on && name.hasAttribute("data-on"));
+      name.toggleAttribute("data-on", on);
+    });
+  };
+
+  /** Everything in its place at once, for when motion is reduced. */
+  const settle = () => {
+    const s = state.current;
+    s.order.forEach((card, depth) => {
+      s.poses[card] = { ...poseAt(depth) };
+    });
+    paint();
+  };
+
+  const land = () => {
+    const s = state.current;
+    if (s.flying) s.order.push(s.flying.card);
+    s.flying = null;
+  };
+
+  const deal = (side: number) => {
+    const s = state.current;
+    land();
+    s.waited = 0;
+    s.flying = { card: s.order.shift()!, side };
+    announce();
+    if (isStill()) {
+      land();
+      settle();
     }
   };
 
   const ref = useFrameInView<HTMLElement>((delta, root) => {
     const s = state.current;
-    if (!s.drag) {
-      if (s.goal === null) s.offset += (s.velocity + DRIFT) * delta;
-      else s.offset += (s.goal - s.offset) * Math.min(1, 7 * delta);
-      s.velocity *= Math.exp(-3 * delta);
+    if (!s.fanned) {
+      s.fanned =
+        !isHeld() &&
+        root.getBoundingClientRect().top < window.innerHeight * 0.65;
+      if (!s.fanned) return;
     }
-    lay(root);
+    if (!s.drag && !s.hovered && !root.contains(document.activeElement)) {
+      s.waited += delta;
+      if (s.waited > STAY) {
+        s.side = -s.side;
+        deal(s.side);
+      }
+    }
+    const ease = 1 - Math.exp(-7 * delta);
+    s.order.forEach((card, depth) => {
+      if (depth === 0 && s.drag?.captured) return;
+      const pose = s.poses[card];
+      const goal = poseAt(depth);
+      pose.x += (goal.x - pose.x) * ease;
+      pose.y += (goal.y - pose.y) * ease;
+      pose.r += (goal.r - pose.r) * ease;
+    });
+    if (s.flying) {
+      const pose = s.poses[s.flying.card];
+      const { side } = s.flying;
+      pose.x +=
+        (side * CLEAR * 112 - pose.x) * (1 - Math.exp(-9 * delta));
+      pose.r += (side * 14 - pose.r) * ease;
+      if (Math.abs(pose.x) >= CLEAR * 100) land();
+    }
+    paint();
   });
 
-  useLayoutEffect(() => {
-    lay(ref.current);
+  const settleIfStill = useEffectEvent(() => {
+    if (isStill()) settle();
   });
-  useEffect(() => {
-    const onResize = () => lay(ref.current);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  });
-
-  const cardWidth = () => (ref.current?.clientWidth ?? 1) * 0.27;
+  useEffect(() => settleIfStill(), []);
 
   const followCursor = (event: ReactPointerEvent) => {
     const cursor = cursorRef.current;
     if (!cursor || event.pointerType === "touch") return;
-    const over = (event.target as Element).closest("a");
-    cursor.toggleAttribute("data-on", Boolean(over));
+    const s = state.current;
+    const card = (event.target as Element).closest("a");
+    s.hovered = Boolean(card);
+    cursor.toggleAttribute(
+      "data-on",
+      !s.drag?.captured &&
+        card !== null &&
+        card === deckRef.current?.children[s.order[0]],
+    );
     cursor.style.transform = `translate(${event.clientX + 16}px, ${event.clientY + 16}px)`;
+  };
+
+  const release = (thrown: boolean) => {
+    const s = state.current;
+    const { drag } = s;
+    s.drag = null;
+    if (!drag?.captured) return;
+    const { x } = s.poses[s.order[0]];
+    const fast = Math.abs(drag.speed) > 0.6;
+    if (thrown && (fast || Math.abs(x) > 27))
+      deal(Math.sign(fast ? drag.speed : x));
+    else if (isStill()) settle();
   };
 
   return (
@@ -123,79 +186,103 @@ export default function Gallery() {
         className="gallery"
         aria-label={t.ui.home.galleryLabel}
         onPointerDown={(event) => {
-          Object.assign(state.current, { moved: 0, velocity: 0, goal: null });
-          state.current.drag = {
+          if (event.button) return;
+          const s = state.current;
+          s.moved = 0;
+          s.drag = {
             x: event.clientX,
-            offset: state.current.offset,
-            time: event.timeStamp,
+            from: 0,
             last: event.clientX,
+            time: event.timeStamp,
+            speed: 0,
             captured: false,
           };
         }}
         onPointerMove={(event) => {
           followCursor(event);
           const s = state.current;
-          if (!s.drag) return;
-          const dx = event.clientX - s.drag.x;
+          const { drag } = s;
+          if (!drag) return;
+          const dx = event.clientX - drag.x;
+          const pose = s.poses[s.order[0]];
           s.moved = Math.max(s.moved, Math.abs(dx));
-          if (s.moved > 5 && !s.drag.captured) {
-            s.drag.captured = true;
+          if (!drag.captured) {
+            if (s.moved <= 5) return;
+            drag.captured = true;
+            drag.from = pose.x;
             event.currentTarget.setPointerCapture(event.pointerId);
           }
-          const dt = Math.max(1, event.timeStamp - s.drag.time);
-          s.velocity =
-            (-(event.clientX - s.drag.last) / cardWidth() / dt) * 1000 * 0.6;
-          s.drag.time = event.timeStamp;
-          s.drag.last = event.clientX;
-          s.offset = s.drag.offset - dx / cardWidth();
-          if (isStill()) lay(ref.current);
+          const elapsed = Math.max(1, event.timeStamp - drag.time);
+          drag.speed =
+            drag.speed * 0.5 + ((event.clientX - drag.last) / elapsed) * 0.5;
+          drag.last = event.clientX;
+          drag.time = event.timeStamp;
+          pose.x = drag.from + (dx / (deckRef.current?.clientWidth || 1)) * 100;
+          pose.r = POSES[0].r + pose.x * 0.11;
+          if (isStill()) paint();
         }}
-        onPointerUp={() => {
-          state.current.drag = null;
+        onPointerUp={() => release(true)}
+        onPointerCancel={() => release(false)}
+        onPointerLeave={() => {
+          state.current.hovered = false;
+          cursorRef.current?.removeAttribute("data-on");
         }}
-        onPointerCancel={() => {
-          state.current.drag = null;
-        }}
-        onPointerLeave={() => cursorRef.current?.removeAttribute("data-on")}
       >
-        {gallery.map((item, i) => (
-          <TransitionLink
-            key={item.image}
-            href={href(item.slug ? `/projects/${item.slug}` : "/projects")}
-            label={item.slug ? item.name : t.nav.projects}
-            draggable={false}
-            onClick={(event) => {
-              if (state.current.moved > 5) event.preventDefault();
-              state.current.moved = 0;
-            }}
-            onFocus={(event) => {
-              const s = state.current;
-              if (s.drag || !event.currentTarget.matches(":focus-visible"))
-                return;
-              s.goal = s.offset + distance(i, s.offset);
-              if (isStill()) {
-                s.offset = s.goal;
-                lay(ref.current);
-              }
-              // The browser scrolls the row to show the focused card: undo it.
-              if (ref.current) ref.current.scrollLeft = 0;
-            }}
-          >
-            <span className="gallery-image">
+        <div ref={deckRef} className="deck">
+          {gallery.map((item, i) => (
+            <TransitionLink
+              key={item.image}
+              href={href(item.slug ? `/projects/${item.slug}` : "/projects")}
+              label={item.slug ? item.name : t.nav.projects}
+              aria-label={item.name}
+              draggable={false}
+              style={{
+                zIndex: gallery.length - i,
+                transform: transform(POSES[0]),
+              }}
+              onClick={(event) => {
+                const s = state.current;
+                if (s.moved > 5) event.preventDefault();
+                else if (i !== s.order[0]) {
+                  // A card further down: deal the top one instead of leaving.
+                  event.preventDefault();
+                  deal(1);
+                }
+                s.moved = 0;
+              }}
+              onFocus={(event) => {
+                const s = state.current;
+                if (!event.currentTarget.matches(":focus-visible")) return;
+                land();
+                const depth = s.order.indexOf(i);
+                if (depth > 0) {
+                  s.order = [
+                    ...s.order.slice(depth),
+                    ...s.order.slice(0, depth),
+                  ];
+                  announce();
+                }
+                if (isStill()) settle();
+              }}
+            >
               <Image
                 src={item.image}
                 alt=""
-                width={800}
-                height={1000}
-                sizes="(max-width: 760px) 100vw, 45vw"
+                width={1200}
+                height={900}
+                sizes="(max-width: 760px) 125vw, 48vw"
                 draggable={false}
               />
+            </TransitionLink>
+          ))}
+        </div>
+        <p ref={namesRef} className="deck-name" aria-hidden="true">
+          {gallery.map((item, i) => (
+            <span key={item.image} data-on={i === 0 ? "" : undefined}>
+              {item.name}
             </span>
-            <span className="gallery-name mono">
-              {item.name} <Arrow />
-            </span>
-          </TransitionLink>
-        ))}
+          ))}
+        </p>
       </section>
       <span ref={cursorRef} className="cursor mono" aria-hidden="true">
         {t.ui.home.view} ↗

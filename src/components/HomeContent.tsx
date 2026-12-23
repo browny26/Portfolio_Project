@@ -7,6 +7,7 @@ import Button from "./Button";
 import Footer from "./Footer";
 import Gallery from "./home/Gallery";
 import Morph from "./home/Morph";
+import Opening from "./home/Opening";
 import Services from "./home/Services";
 import JobPanels, { useJobPanels } from "./JobPanels";
 import { projectImage } from "./media";
@@ -24,46 +25,48 @@ export default function HomeContent() {
   return (
     <>
       <main>
-        <section data-tone="a" className="hero">
-          <h1 aria-label={`${h.title.join(" ")} ${h.words[0]}`}>
-            <span aria-hidden="true">
-              {h.title.map((line, i) => (
-                <span key={line} className="enter-line" style={order(i)}>
-                  <span>{line}</span>
-                </span>
-              ))}
-              <Morph words={h.words} />
-            </span>
-          </h1>
-          <p className="hero-who enter-fade" style={order(2)}>
-            {h.who[0]}
-            <br />
-            {h.who[1]}
-          </p>
-          <TransitionLink
-            href={href("/projects/newmann")}
-            label="Newmann"
-            className="latest enter-fade"
-            style={order(3)}
-          >
-            <span className="latest-image">
-              <Image
-                src={projectImage.newmann}
-                alt=""
-                width={800}
-                height={450}
-                sizes="(max-width: 760px) 45vw, 22vw"
-                loading="eager"
-              />
-            </span>
-            <b>
-              Newmann <Arrow />
-            </b>
-            <span>{h.latest}</span>
-          </TransitionLink>
-        </section>
+        <Opening>
+          <section data-tone="a" className="hero">
+            <h1 aria-label={`${h.title.join(" ")} ${h.words[0]}`}>
+              <span aria-hidden="true">
+                {h.title.map((line, i) => (
+                  <span key={line} className="enter-line" style={order(i)}>
+                    <span>{line}</span>
+                  </span>
+                ))}
+                <Morph words={h.words} />
+              </span>
+            </h1>
+            <p className="hero-who enter-fade" style={order(2)}>
+              {h.who[0]}
+              <br />
+              {h.who[1]}
+            </p>
+            <TransitionLink
+              href={href("/projects/newmann")}
+              label="Newmann"
+              className="latest enter-fade"
+              style={order(3)}
+            >
+              <span className="latest-image">
+                <Image
+                  src={projectImage.newmann}
+                  alt=""
+                  width={800}
+                  height={450}
+                  sizes="(max-width: 760px) 45vw, 22vw"
+                  loading="eager"
+                />
+              </span>
+              <b>
+                Newmann <Arrow />
+              </b>
+              <span>{h.latest}</span>
+            </TransitionLink>
+          </section>
 
-        <Gallery />
+          <Gallery />
+        </Opening>
 
         <section data-tone="a" className="studio">
           <p className="mono">{h.place}</p>

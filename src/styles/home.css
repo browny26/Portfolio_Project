@@ -1,4 +1,10 @@
 /* ─── Hero ─── */
+/* The hero holds still while the deck slides over it. */
+.opening > .hero {
+  position: sticky;
+  /* On screens shorter than the hero, only once its end has been seen. */
+  top: min(0px, 100svh - 640px);
+}
 .hero {
   position: relative;
   display: flex;
@@ -90,45 +96,73 @@
   color: var(--muted);
 }
 
-/* ─── Curved gallery ─── */
+/* ─── Deck of work ─── */
 .gallery {
+  --w: min(44vw, 72svh);
   position: relative;
-  height: calc(40vw + 230px);
-  margin-top: min(9.4vw, 135px);
+  z-index: 1;
+  margin: 0 clamp(12px, 1.2vw, 20px) clamp(110px, 15vw, 260px);
+  padding: calc(var(--w) * 0.15) 0 calc(var(--w) * 0.06);
   overflow: hidden;
+  border-radius: clamp(14px, 1.4vw, 24px);
+  background: var(--gradient);
   cursor: grab;
   touch-action: pan-y;
+  user-select: none;
 }
 .gallery:active {
   cursor: grabbing;
 }
-.gallery a {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 20vw;
-  will-change: transform, width;
+.deck {
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 4 / 3;
+  margin: 0 auto;
 }
-.gallery-image {
-  display: block;
+.deck a {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   border-radius: clamp(8px, 1vw, 18px);
+  background: #10151f;
+  box-shadow: 0 1.2vw 4vw #03081a59;
+  will-change: transform;
 }
-.gallery img {
+.deck img {
   width: 100%;
-  aspect-ratio: 4 / 5;
-  transition: transform 0.9s var(--out);
+  height: 100%;
+  object-fit: cover;
 }
-.gallery a:hover img {
-  transform: scale(1.05);
+.deck a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
 }
-.gallery-name {
-  position: absolute;
-  top: calc(100% + 16px);
-  right: 0;
-  left: 0;
+.deck-name {
+  position: relative;
+  height: 1.16em;
+  margin-top: calc(var(--w) * 0.15);
+  overflow: hidden;
+  font-size: calc(var(--w) * 0.182);
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -0.05em;
   text-align: center;
   white-space: nowrap;
+  pointer-events: none;
+}
+.deck-name span {
+  position: absolute;
+  inset: 0;
+  transform: translateY(110%);
+}
+.deck-name :is([data-on], [data-out]) {
+  transition: transform 0.7s var(--out);
+}
+.deck-name [data-on] {
+  transform: none;
+}
+.deck-name [data-out] {
+  transform: translateY(-110%);
 }
 .cursor {
   position: fixed;
@@ -491,8 +525,14 @@
     aspect-ratio: 1.2;
   }
   .gallery {
-    height: calc(80vw + 130px);
-    margin-top: 70px;
+    --w: min(76vw, 60svh);
+    padding-bottom: calc(var(--w) * 0.1);
+  }
+  .deck {
+    aspect-ratio: 4 / 5;
+  }
+  .deck-name {
+    font-size: calc(var(--w) * 0.2);
   }
   .studio .h2 {
     font-size: 9vw;
