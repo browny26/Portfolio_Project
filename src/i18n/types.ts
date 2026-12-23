@@ -144,7 +144,7 @@ export type Job = {
 export type UiCopy = {
   home: {
     title: string[];
-    /** The words the last line of the title keeps turning into. */
+    /** The last word of the title, then the ones handwritten over it in turn. */
     words: string[];
     who: string[];
     latest: string;

@@ -26,31 +26,85 @@
 .morph {
   position: relative;
   display: block;
+  width: fit-content;
+  margin: 0 auto;
 }
 .morph-word {
   display: inline-block;
   margin: -0.1em 0;
   padding: 0.1em 0.25em;
-  filter: url("#goo");
+  /* The last touch of blur takes the steps off the edges. */
+  filter: url("#goo") blur(0.5px);
 }
-.morph-word > span {
+.morph-word > span,
+.morph-word > span > span {
   display: inline-block;
 }
-.morph-brush {
+.morph-inks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* One unit is a hundredth of an em, whatever the word. */
+.morph-inks svg {
   position: absolute;
   top: 50%;
   left: 50%;
-  padding: 0.1em 0.2em;
-  color: var(--bright);
-  font-family: var(--font-kalam), cursive;
-  font-size: 1.32em;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-  clip-path: inset(-10% 100% -10% 0);
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+  visibility: hidden;
   filter: url("#brush");
   transform: translate(-50%, -46%) rotate(-7deg) skewX(-10deg);
-  -webkit-text-stroke: 0.035em;
+  transition: visibility 0s 0.6s;
+}
+.morph-inks svg[data-on] {
+  visibility: visible;
+  transition-delay: 0s;
+}
+.morph-inks text {
+  fill: var(--bright);
+  stroke: var(--bright);
+  stroke-width: 3.5px;
+  font-family: var(--font-kalam), cursive;
+  font-size: 145px;
+  letter-spacing: -4px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+/* Each letter is outlined, then filled; going away, the other way round. */
+.morph-inks tspan {
+  fill-opacity: 0;
+  stroke-dasharray: 640px;
+  stroke-dashoffset: 640px;
+  transition:
+    stroke-dashoffset 0.4s calc(var(--i) * 0.04s) ease-in,
+    fill-opacity 0.2s calc(var(--i) * 0.04s);
+}
+.morph-inks svg[data-on] tspan {
+  fill-opacity: 1;
+  stroke-dashoffset: 0px;
+  transition:
+    stroke-dashoffset 0.9s calc(0.25s + var(--i) * 0.09s) ease-out,
+    fill-opacity 0.45s calc(0.6s + var(--i) * 0.09s);
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .morph-word > span > span {
+    animation: letter-drift calc(3.8s + var(--i) * 0.45s) calc(var(--i) * -1.3s)
+      ease-in-out infinite;
+  }
+}
+@keyframes letter-drift {
+  0%,
+  100% {
+    translate: 0;
+  }
+  34% {
+    translate: 0.014em -0.025em;
+  }
+  69% {
+    translate: -0.01em 0.02em;
+  }
 }
 .hero-who {
   position: absolute;
