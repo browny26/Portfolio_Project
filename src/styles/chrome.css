@@ -29,22 +29,20 @@
     opacity 0.6s;
 }
 .logo {
-  width: 150px;
-  padding: 8px 0 0 4px;
-  font-family: var(--font-kalam), cursive;
-  font-size: 52px;
-  font-weight: 700;
-  line-height: 0.8;
-  letter-spacing: -0.04em;
-  transform: rotate(-6deg) skewX(-8deg);
-  -webkit-text-stroke: 2.5px;
+  display: block;
+  width: 46px;
+  margin: -2px 0 0 2px;
 }
-.logo > span {
-  display: inline-block;
+.logo svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.logo circle {
   transition: transform 0.5s var(--out);
 }
-.logo:hover > span {
-  transform: rotate(-5deg) scale(1.08);
+.logo:is(:hover, :focus-visible) circle {
+  transform: translate(3px, -7px);
 }
 
 .burger {
@@ -252,26 +250,27 @@
   transform: translateY(-3px) rotate(-45deg);
 }
 
-/* ─── Loader: [ LCO ], then the brackets open the page ─── */
+/* ─── Loader: the logo in its materials, then the page opens ─── */
 .loader {
   position: fixed;
   inset: 0;
   z-index: 18;
   display: none;
   overflow: hidden;
+  /* The materials are pictured on black: this leaves only their light. */
+  mix-blend-mode: screen;
   pointer-events: none;
 }
-[data-load] .loader {
-  display: block;
-}
-.loader span {
+.loader i {
   position: absolute;
   top: 50%;
   left: 50%;
-  font-size: clamp(84px, 8vw, 132px);
-  font-weight: 300;
-  line-height: 1;
+  background-size: 600% 500%;
   opacity: 0;
+  transform: translate(-50%, -50%);
+}
+[data-load] .loader {
+  display: block;
 }
 [data-load] {
   overflow: hidden;
@@ -477,7 +476,7 @@
 
 @media (max-width: 760px) {
   .logo {
-    font-size: 46px;
+    width: 42px;
   }
   .bar .blue {
     display: none;

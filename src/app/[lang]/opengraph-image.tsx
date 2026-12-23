@@ -48,8 +48,15 @@ export default async function Image({
             letterSpacing: "0.16em",
             textTransform: "uppercase",
             color: "#9fb0ce",
+            display: "flex",
+            alignItems: "center",
+            gap: 28,
           }}
         >
+          <svg width="72" height="75" viewBox="9 5 84.5 88" fill="#eef4ff">
+            <path d="M35 5C47 5 52 14 48 26L39 54Q36 66 49 61L70 53C96 43 103 80 77 84L31 92C14 95 5 84 11 67L25 14Q28 5 35 5Z" />
+            <circle cx="73" cy="27" r="13" />
+          </svg>
           Luisa Cerin Ogbeiwi
         </div>
 

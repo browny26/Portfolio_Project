@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Button from "./Button";
 import Languages from "./Languages";
+import Logo from "./Logo";
 import { TransitionLink } from "./PageTransition";
 import { useLenis } from "./SmoothScroll";
 import { useScrollFrame } from "./motion/hooks";
@@ -84,9 +85,9 @@ export default function Header() {
           className="logo"
           href={href("/")}
           label={t.ui.menu.home}
-          aria-label="LCO, home"
+          aria-label={`${owner.name}, home`}
         >
-          <span>LCO</span>
+          <Logo />
         </TransitionLink>
         <div>
           <Button
