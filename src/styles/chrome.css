@@ -12,6 +12,11 @@
   align-items: flex-start;
   justify-content: space-between;
   padding: 18px var(--pad);
+  transition: transform 0.55s var(--out);
+}
+/* Scrolling down. The keyboard and the open menu still need it. */
+:root:not([data-menu]) .bar[data-away]:not(:has(:focus-visible)) {
+  transform: translateY(-120%);
 }
 .bar > div {
   display: flex;

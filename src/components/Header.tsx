@@ -9,7 +9,11 @@ import Button from "./Button";
 import Languages from "./Languages";
 import { TransitionLink } from "./PageTransition";
 import { useLenis } from "./SmoothScroll";
+import { useScrollFrame } from "./motion/hooks";
 import { Roll } from "./motion/Text";
+
+/** Pixels in one direction before the bar reacts, so it ignores a shaky finger. */
+const TURN = 10;
 
 export default function Header() {
   const { t, lang, href } = useI18n();
@@ -17,6 +21,8 @@ export default function Header() {
   const lenis = useLenis();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const turnRef = useRef(0);
   const [open, setOpen] = useState(false);
   // Arriving on another page closes it, unseen under the page transition.
   const [page, setPage] = useState(pathname);
@@ -49,6 +55,17 @@ export default function Header() {
     };
   }, [open, lenis]);
 
+  // Leaves while the page scrolls down, comes back as soon as it goes up.
+  useScrollFrame(() => {
+    const end = document.documentElement.scrollHeight - window.innerHeight;
+    // Safari scrolls past both ends and bounces back: that is not a turn.
+    const y = Math.max(0, Math.min(end, window.scrollY));
+    const moved = y - turnRef.current;
+    if (y > 80 && Math.abs(moved) < TURN) return;
+    barRef.current?.toggleAttribute("data-away", y > 80 && moved > 0);
+    turnRef.current = y;
+  });
+
   const close = () => {
     setOpen(false);
     buttonRef.current?.focus({ preventScroll: true });
@@ -61,7 +78,7 @@ export default function Header() {
         if (open && event.key === "Escape") close();
       }}
     >
-      <div className="bar">
+      <div ref={barRef} className="bar">
         <TransitionLink
           id="logo"
           className="logo"
