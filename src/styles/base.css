@@ -1,0 +1,203 @@
+/* ─── Tokens ─── */
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #05070d;
+}
+@property --card {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #10151f;
+}
+
+:root {
+  --ink: #05070d;
+  --paper: #eef4ff;
+  --blue: #2861f5;
+  --bright: #3b7bff;
+  --sky: #8ec1ff;
+  --card: #10151f;
+  --muted: #9fb0ce;
+  --rule: #ffffff4d;
+  --pad: clamp(16px, 1.25vw, 24px);
+  --gradient: #0d47b5 url("/imgs/home/gradient.webp") center / cover;
+  /* The same picture with its blacks lifted to blue, to fill letters with. */
+  --gradient-text: #1c4fe0 url("/imgs/home/gradient-light.webp") center / cover;
+  --mono: var(--font-azeret), ui-monospace, monospace;
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --rise: cubic-bezier(0.2, 0.8, 0.1, 1);
+  --door: cubic-bezier(0.7, 0, 0.15, 1);
+  color-scheme: dark;
+}
+
+/* Over the gradient, cards and secondary text turn blue as well. */
+:root[data-now="b"] {
+  --card: #07163c;
+  --muted: #e3edff;
+}
+
+html {
+  background: var(--ink);
+  transition: --card 0.6s;
+}
+
+body {
+  overflow-x: clip;
+  color: var(--paper);
+  font-family: var(--font-switzer), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--blue);
+  color: #fff;
+}
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-thumb {
+  background: #2b3a5c;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 3px;
+}
+button {
+  cursor: pointer;
+}
+img {
+  object-fit: cover;
+  user-select: none;
+}
+
+/* ─── The gradient that fades in behind the blue sections ─── */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+[data-now="b"] .backdrop {
+  opacity: 1;
+}
+.backdrop i,
+.panel i {
+  position: absolute;
+  inset: -9%;
+  background: var(--gradient);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from {
+    transform: translate(-3.5%, -3%) scale(1.02);
+  }
+  to {
+    transform: translate(3.5%, 3%) scale(1.12);
+  }
+}
+
+/* ─── Type ─── */
+.mono,
+.label {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+.label {
+  padding-bottom: 36px;
+  text-align: center;
+}
+.h2 {
+  font-size: clamp(36px, 5.15vw, 99px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.sub {
+  margin-top: 28px;
+  font-size: clamp(15px, 1.12vw, 21px);
+  font-weight: 500;
+  text-align: center;
+  text-transform: uppercase;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.chapter {
+  padding: clamp(150px, 16vw, 270px) var(--pad) clamp(80px, 9vw, 150px);
+}
+
+/* ─── Buttons ─── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5ch;
+  min-height: 50px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 15px;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.btn.white {
+  background: var(--paper);
+  color: var(--ink);
+}
+.btn.blue {
+  background: var(--blue);
+  color: #fff;
+}
+.btn.black {
+  background: var(--ink);
+  color: var(--paper);
+}
+.btn.quiet {
+  background: var(--card);
+  color: var(--paper);
+}
+.btn.small {
+  min-height: 44px;
+  font-size: 13px;
+}
+.btn:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+@media (hover: hover) {
+  .btn.white:hover,
+  .btn.quiet:hover {
+    background: var(--blue);
+    color: #fff;
+  }
+  .btn.blue:hover,
+  .btn.black:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 760px) {
+  .h2 {
+    font-size: 10.2vw;
+  }
+}

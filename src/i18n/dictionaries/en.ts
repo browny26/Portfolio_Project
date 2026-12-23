@@ -1,3 +1,4 @@
+import ui from "./ui.en";
 import type { CaseStudy, Dictionary, Project } from "../types";
 
 const newmannCaseStudy: CaseStudy = {
@@ -474,7 +475,7 @@ const sacithCaseStudy: CaseStudy = {
     },
     {
       title: "Working with the client",
-      body: "The work runs in rounds: the client sends corrections and new material, I turn each round into a version online, and we review it together. Some requests are about words, like using \"shower waste\" instead of \"shower drain\" in English; some are about material, like new renders, datasheets and manuals that replace the old files; all of them are tracked in the history.",
+      body: 'The work runs in rounds: the client sends corrections and new material, I turn each round into a version online, and we review it together. Some requests are about words, like using "shower waste" instead of "shower drain" in English; some are about material, like new renders, datasheets and manuals that replace the old files; all of them are tracked in the history.',
       image: {
         src: "/imgs/sacith-client.webp",
         alt: "A timeline of the collaboration with Sacith from the PHP catalogue in 2025 to the October 2026 releases",
@@ -505,19 +506,23 @@ const sacithCaseStudy: CaseStudy = {
   results: [
     {
       value: "272",
-      label: "URLs in the sitemap, each with its Italian, English and x-default alternate",
+      label:
+        "URLs in the sitemap, each with its Italian, English and x-default alternate",
     },
     {
       value: "120+",
-      label: "Product sheets migrated from MySQL to Supabase, each with its own Product structured data",
+      label:
+        "Product sheets migrated from MySQL to Supabase, each with its own Product structured data",
     },
     {
       value: "+35%",
-      label: "Organic traffic in the first phase, after the SEO work with GA4, GTM and Search Console on the PHP catalogue",
+      label:
+        "Organic traffic in the first phase, after the SEO work with GA4, GTM and Search Console on the PHP catalogue",
     },
     {
       value: "3",
-      label: "Projects for the same client: the PHP catalogue, Sacith Lab and this rebuild",
+      label:
+        "Projects for the same client: the PHP catalogue, Sacith Lab and this rebuild",
     },
   ],
   gallery: [
@@ -651,9 +656,15 @@ const projects: Project[] = [
     links: {
       live: "https://atlas-works.vercel.app/",
       repos: [
-        { label: "Frontend", url: "https://github.com/browny26/atlas-frontend" },
+        {
+          label: "Frontend",
+          url: "https://github.com/browny26/atlas-frontend",
+        },
         { label: "Backend", url: "https://github.com/browny26/atlas-backend" },
-        { label: "Legacy AI service", url: "https://github.com/browny26/atlas-ai_service" },
+        {
+          label: "Legacy AI service",
+          url: "https://github.com/browny26/atlas-ai_service",
+        },
       ],
     },
     color: "#4f46e5",
@@ -669,7 +680,10 @@ const projects: Project[] = [
       "Architecture firm website where motion is the core experience. Seamless GSAP animations create an immersive exploration.",
     tech: ["HTML", "CSS", "JavaScript", "GSAP"],
     image: "/imgs/mockupNovaVice.png",
-    links: { live: "#", repos: [{ url: "https://github.com/browny26/NovaVice" }] },
+    links: {
+      live: "#",
+      repos: [{ url: "https://github.com/browny26/NovaVice" }],
+    },
     color: "#7c3aed",
   },
   {
@@ -731,16 +745,6 @@ const en: Dictionary = {
     notFoundTitle: "Page not found — Luisa Cerin Ogbeiwi",
   },
 
-  notFound: {
-    label: "Error 404",
-    code: "404",
-    title: "Page",
-    titleAccent: "not found",
-    body: "The page you are looking for does not exist, or it has moved somewhere else. Here is the way back.",
-    home: "Back home →",
-    projects: "See the projects",
-  },
-
   nav: {
     projects: "Projects",
     about: "About",
@@ -755,15 +759,6 @@ const en: Dictionary = {
     openMenu: "Open menu",
     closeMenu: "Close menu",
     switchLanguage: "Switch language",
-    info: {
-      status: "Status",
-      statusValue: "Available for projects",
-      email: "Email",
-      linkedin: "Linkedin",
-      cv: "CV",
-      location: "Location",
-      locationValue: "Gallarate, Italy",
-    },
   },
 
   hero: {
@@ -773,12 +768,6 @@ const en: Dictionary = {
     availability: "Available for freelance",
     blurb:
       "I craft modern websites and sleek interfaces — blending design and code to deliver unique digital experiences.",
-  },
-
-  projectsBanner: {
-    label: "Selected work",
-    title: "Projects",
-    titleItalic: "& work",
   },
 
   services: {
@@ -872,18 +861,7 @@ const en: Dictionary = {
     },
   },
 
-  aboutTeaser: {
-    label: "About me",
-    highlights: ["launch", "AI"],
-    bio: "I design and build digital products from idea to launch: polished interfaces, solid code and AI where it truly makes a difference.",
-    cta: "More about me →",
-  },
-
   about: {
-    label: "Get to know me",
-    title: "About",
-    titleAccent: "me",
-    highlights: ["Gallarate", "LLMs", "RAG-based", "conversational assistants"],
     bio: "Full-stack and AI developer based in Gallarate, Italy. I build digital experiences that combine thoughtful design with clean, scalable code, bringing LLMs into products: conversational assistants, automations and RAG-based features. Currently studying Digital Communication & Computer Science at the University of Milan.",
     facts: {
       location: "Location",
@@ -891,7 +869,7 @@ const en: Dictionary = {
       university: "University",
       universityValue: "Univ. degli Studi di Milano",
       languages: "Languages",
-      languagesValue: "Italian · English (B2)",
+      languagesValue: "Italian · English (C1)",
       status: "Status",
       statusValue: "Open to work",
       cv: "CV",
@@ -901,13 +879,6 @@ const en: Dictionary = {
   experience: {
     label: "Career",
     title: "Experience",
-    timeline: {
-      label: "Timeline of roles, from the first one to today",
-      today: "today",
-      exact: "Known dates",
-      yearOnly: "Start year only",
-      ongoing: "Ongoing",
-    },
     items: [
       {
         role: "Frontend Developer",
@@ -993,125 +964,56 @@ const en: Dictionary = {
         period: "February 2025 — Present",
         start: "2025-02",
         tech: [
-          "PHP",
-          "HTML",
+          "Next.js",
+          "React",
+          "TypeScript",
+          "Supabase",
+          "PostgreSQL",
           "Tailwind CSS",
-          "JavaScript",
+          "GSAP",
+          "Framer Motion",
+          "PHP",
           "SQL",
           "GA4",
           "GTM",
           "Google Search Console",
+          "Vercel",
         ],
         bullets: [
-          "Managed the full development lifecycle of the showcase website and digital product catalogue independently",
-          "Kept direct communication with the client to gather requirements and iterate on UX feedback within bi-weekly sprints",
-          "Implemented SEO best practices and integrated GA4, GTM and Search Console (+35% organic traffic)",
-          "Built an internal PHP + SQL dashboard for autonomous product management",
+          "End-to-end development of the website and B2B catalogue as the company's direct point of contact: from requirements through feedback rounds to launch",
+          "In 2025, the first catalogue in PHP and SQL, with an internal dashboard for managing products independently, and the bilingual Sacith Lab showcase",
+          "In 2026, a rebuild from scratch in Next.js and Supabase: more than 120 product sheets migrated, in Italian and English, and storytelling pages for the Moon and ESR lines",
+          "SEO with GA4, GTM and Search Console (+35% organic traffic on the PHP catalogue), then structured data on every product sheet and content that AI search engines can read",
         ],
       },
     ],
   },
 
-  footer: {
-    line1: "Have a project",
-    line2: "in mind?",
-    cta: "Get in touch →",
-    role: "Software & AI Developer · Gallarate, Italy",
-    github: "GitHub",
-    linkedin: "LinkedIn",
-  },
-
-  projectsPage: {
-    label: "All projects",
-    title: "My",
-    titleAccent: "Work",
-    intro:
-      "A selection of projects spanning web development, UI/UX design and mobile applications.",
-    caseStudy: "Case study →",
-    viewSite: "View site ↗",
-    github: "GitHub →",
-    githubPart: "GitHub · {part} →",
-  },
-
-  contactPage: {
-    label: "Get in touch",
-    title: "Let's",
-    titleAccent: "talk",
-    intro:
-      "Have a project in mind, a job offer, or just want to say hello? I'd love to hear from you.",
-    copyEmail: "Click to copy",
-    emailCopied: "✓ Copied to clipboard",
-    emailSelected: "Selected: press ⌘C or Ctrl+C",
-    openMail: "Open in your mail app ↗",
-    status: "Status",
-    statusValue: "Available for projects",
-    reply: "Reply",
-    replyValue: "Within 24 hours",
-    phone: "Phone",
-    location: "Location",
-    locationValue: "Gallarate, Italy",
-    socials: "Socials",
-    cv: "CV",
-    formTitle: "Write to me",
-    nameLabel: "Name *",
-    namePlaceholder: "Your name",
-    emailLabel: "Email *",
-    emailPlaceholder: "your@email.com",
-    subjectLabel: "Subject",
-    subjects: {
-      landing: "Landing page",
-      ecommerce: "E-commerce",
-      fullstack: "Full-stack project",
-      job: "Job offer",
-      other: "Other",
-    },
-    messageLabel: "Message *",
-    messagePlaceholder: "Tell me about your project or idea…",
-    errors: {
-      name: "Add your name so I know who I'm talking to.",
-      email: "Check the address: it should look like name@domain.com.",
-      message: "Write a couple of lines about the project or the offer.",
-      send: "Your message didn't go through. Try again in a few minutes, or write to me at the address above.",
-    },
-    sending: "Sending",
-    send: "Send message →",
-    sentTitle: "Message sent!",
-    sentBody: "Thanks for reaching out. I'll get back to you within 24 hours.",
-    sentRecap: "Subject: {subject} · {count} characters",
-    noSubject: "none",
-    again: "Write another message",
+  contactSubjects: {
+    website: "Website",
+    webapp: "Web app",
+    ecommerce: "E-commerce",
+    ai: "AI integration",
+    job: "Job",
+    other: "Other",
   },
 
   caseStudy: {
-    allProjects: "← All projects",
-    counter: "Case study",
-    role: "Role",
     myRole: "My role",
-    type: "Type",
-    year: "Year",
-    category: "Category",
-    viewSite: "View site ↗",
-    github: "GitHub →",
-    githubPart: "GitHub · {part} →",
     overview: "Overview",
     challenge: "The challenge",
     focus: "Focus",
-    focusTitle: "Where the project makes a difference",
     process: "Process",
-    processTitle: "How it came together",
     decisions: "Key decisions",
-    decisionsTitle: "Choices that shaped the product",
-    why: "Why",
     tradeoff: "Trade-off",
     results: "Results",
-    resultsTitle: "What changed",
     gallery: "Gallery",
     learnings: "What I learned",
-    nextProject: "Next project",
-    moreWork: "More work",
   },
 
   projects,
+
+  ui,
 };
 
 export default en;

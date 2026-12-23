@@ -1,79 +1,115 @@
 "use client";
 
-import AboutSection from "@/components/AboutSection";
-import ExperienceSection from "@/components/ExperienceSection";
-import Footer, { curtainAbove } from "@/components/Footer";
-import SkillsSection from "@/components/SkillsSection";
-import { useCurtainOpen } from "@/components/pageCurtain";
+import { cvLinks } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
-import gsap from "gsap";
-import { useEffect, useRef } from "react";
+import Button from "./Button";
+import Footer from "./Footer";
+import JobPanels, { useJobPanels } from "./JobPanels";
+import { Arrow, Fill, Lines, Reveal } from "./motion/Text";
+import WideTitle from "./WideTitle";
 
 export default function AboutContent() {
-  const { t } = useI18n();
-  const headingRef = useRef<HTMLDivElement>(null);
-  // Arriving through the page curtain, the entrance waits for it to lift.
-  const curtainOpen = useCurtainOpen();
-
-  useEffect(() => {
-    if (!curtainOpen) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        headingRef.current?.querySelectorAll(".reveal-line") ?? [],
-        { y: "110%" },
-        {
-          y: "0%",
-          duration: 0.9,
-          stagger: 0.09,
-          ease: "power3.out",
-          delay: 0.25,
-        },
-      );
-    });
-    return () => ctx.revert();
-  }, [curtainOpen]);
+  const { t, lang } = useI18n();
+  const copy = t.ui.about;
+  const { ref: panelsRef, openJob } = useJobPanels();
 
   return (
-    <div className="bg-cream min-h-screen">
+    <>
       <main>
-        <div style={curtainAbove}>
-          {/* Page heading. No bottom padding: the bio below is on the same dark
-              band and its own section padding is the gap between the two. */}
-          <div className="bg-[#1a1a1a] w-full">
-            <div
-              ref={headingRef}
-              className="section"
-              style={{ paddingBottom: 0 }}
-            >
-              <div className="h-16" />
-              <span className="label block" style={{ marginBottom: "1rem" }}>
-                {t.about.label}
-              </span>
-              {/* The two words rise one after the other. */}
-              <h1
-                className="flex flex-wrap font-bold tracking-[-0.03em] leading-[0.95] text-cream"
-                style={{ fontSize: "clamp(3rem, 8vw, 8rem)", columnGap: "0.24em" }}
-              >
-                <span className="block overflow-clip">
-                  <span className="reveal-line block">{t.about.title}</span>
-                </span>
-                <span className="block overflow-clip">
-                  <span className="reveal-line block text-taupe">
-                    {t.about.titleAccent}
-                  </span>
-                </span>
-              </h1>
+        <WideTitle title={copy.title} fit={copy.fit} intro={copy.intro} />
+
+        <section data-tone="a" className="bio">
+          <Reveal wipe>
+            <div className="panel" aria-hidden="true">
+              <i />
             </div>
+          </Reveal>
+          <div>
+            <Fill text={copy.bio} />
+            <dl>
+              {copy.facts.map((fact, i) => (
+                <Reveal key={fact.label} order={i}>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </Reveal>
+              ))}
+            </dl>
+            <Reveal className="bio-cv">
+              {cvLinks(lang).map((cv, i) => (
+                <Button
+                  key={cv.locale}
+                  href={cv.href}
+                  hrefLang={cv.locale}
+                  tone={i ? "quiet" : "white"}
+                >
+                  {copy.cv[cv.locale]}
+                </Button>
+              ))}
+            </Reveal>
           </div>
+        </section>
 
-          <AboutSection full />
-          {/* The story first, then the inventory. */}
-          <ExperienceSection />
-          <SkillsSection />
-        </div>
+        <section data-tone="b" className="chapter">
+          <Lines lines={copy.toolsTitle} />
+        </section>
+        <section data-tone="b" className="tools">
+          <dl>
+            {copy.tools.map((group) => (
+              <Reveal key={group.label}>
+                <dt>{group.label}</dt>
+                <dd>
+                  {group.items.map((item, i) => (
+                    <span key={item} style={{ whiteSpace: "pre" }}>
+                      {item}
+                      {i < group.items.length - 1 && ", "}
+                    </span>
+                  ))}
+                </dd>
+              </Reveal>
+            ))}
+          </dl>
+        </section>
 
-        <Footer />
+        <section data-tone="a" className="tiles">
+          <Lines lines={[copy.worked]} />
+          <ul className="jobs">
+            {t.ui.jobs.map((job, i) => (
+              <Reveal as="li" key={job.company} order={i % 3}>
+                <div>
+                  <Arrow />
+                  <p className="mono">{job.period}</p>
+                  <h3>
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      onClick={() => openJob(i)}
+                    >
+                      {job.company}
+                    </button>
+                  </h3>
+                  <p className="role">{job.role}</p>
+                  <p className="copy">{job.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </ul>
+          <Lines lines={[copy.studied]} />
+          <ul className="school">
+            {copy.education.map((school, i) => (
+              <Reveal as="li" key={school.title} order={i}>
+                <div>
+                  <p className="mono">{school.period}</p>
+                  <h3>{school.title}</h3>
+                  <p className="role">{school.kind}</p>
+                  <p className="copy">{school.place}</p>
+                </div>
+              </Reveal>
+            ))}
+          </ul>
+        </section>
+        <JobPanels ref={panelsRef} />
       </main>
-    </div>
+      <Footer />
+    </>
   );
 }

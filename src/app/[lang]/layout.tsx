@@ -1,4 +1,7 @@
+import Backdrop from "@/components/Backdrop";
+import BootScript from "@/components/BootScript";
 import Header from "@/components/Header";
+import Loader from "@/components/Loader";
 import { PageTransition } from "@/components/PageTransition";
 import SmoothScroll from "@/components/SmoothScroll";
 import { isLocale, locales } from "@/i18n/config";
@@ -9,20 +12,27 @@ import { siteUrl } from "@/site";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
-import { DM_Mono, Syne } from "next/font/google";
+import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import "../globals.css";
 
-const syne = Syne({
-  variable: "--font-syne",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+const switzer = localFont({
+  src: "../../fonts/Switzer-Variable.woff2",
+  variable: "--font-switzer",
+  weight: "100 900",
 });
 
-const dmMono = DM_Mono({
-  variable: "--font-dm-mono",
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
+const azeret = localFont({
+  src: "../../fonts/AzeretMono-Variable.woff2",
+  variable: "--font-azeret",
+  weight: "100 900",
+});
+
+/** The logo and the brush words. */
+const kalam = localFont({
+  src: "../../fonts/Kalam-Bold.woff2",
+  variable: "--font-kalam",
+  weight: "700",
 });
 
 export function generateStaticParams() {
@@ -78,13 +88,23 @@ export default async function RootLayout({
   const dictionary = await getDictionary(lang);
 
   return (
-    <html lang={lang} className={`${syne.variable} ${dmMono.variable}`}>
-      <body className="antialiased">
+    // The boot script marks <html> before React arrives, hence the suppression.
+    <html
+      lang={lang}
+      className={`${switzer.variable} ${azeret.variable} ${kalam.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <BootScript />
+      </head>
+      <body>
         <I18nProvider lang={lang} dictionary={dictionary}>
           <SmoothScroll>
             <PageTransition>
+              <Backdrop />
               <Header />
-              {children}
+              <Loader />
+              <div id="page">{children}</div>
             </PageTransition>
           </SmoothScroll>
         </I18nProvider>

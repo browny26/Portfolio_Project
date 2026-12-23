@@ -7,8 +7,8 @@ import { getDictionary } from "@/i18n/dictionaries";
  * `app/[lang]/opengraph-image.tsx` so Next.js's file-based metadata pipeline
  * auto-attaches the right one for whichever locale the URL is in.
  *
- * Cream ground, ink type — the same palette the site opens on, so a shared
- * link previews like the home page rather than a generic brand card.
+ * Midnight blue into the site's gradient, so a shared link previews like the
+ * home page rather than a generic brand card.
  */
 
 export const alt = "Luisa Cerin Ogbeiwi — Software & AI Developer";
@@ -33,8 +33,8 @@ export default async function Image({
         style={{
           width: "100%",
           height: "100%",
-          background: "#f5f3ef",
-          color: "#1a1a1a",
+          background: "linear-gradient(115deg, #05070d 30%, #0d47b5 75%, #8ec1ff 118%)",
+          color: "#eef4ff",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
@@ -47,7 +47,7 @@ export default async function Image({
             fontSize: 24,
             letterSpacing: "0.16em",
             textTransform: "uppercase",
-            color: "#8c8680",
+            color: "#9fb0ce",
           }}
         >
           Luisa Cerin Ogbeiwi
@@ -71,7 +71,7 @@ export default async function Image({
             }}
           >
             <span>{t.hero.line1}</span>
-            <span style={{ fontStyle: "italic", color: "#8c8680" }}>
+            <span style={{ color: "#8ec1ff" }}>
               {t.hero.line2}
             </span>
           </div>
@@ -85,7 +85,7 @@ export default async function Image({
             fontSize: 22,
             letterSpacing: "0.14em",
             textTransform: "uppercase",
-            color: "#8c8680",
+            color: "#9fb0ce",
           }}
         >
           <span>{t.hero.based}</span>

@@ -1,204 +1,155 @@
 "use client";
 
-import ArrowLabel from "@/components/ArrowLabel";
-import Footer, { curtainAbove } from "@/components/Footer";
-import { TransitionLink } from "@/components/PageTransition";
-import { useCurtainOpen } from "@/components/pageCurtain";
 import { projectLinks } from "@/i18n/projectLinks";
 import { useI18n } from "@/i18n/provider";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
-import { useEffect, useRef } from "react";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
+import Footer from "./Footer";
+import { projectImage } from "./media";
+import { isStill } from "./motion/hooks";
+import { Reveal } from "./motion/Text";
+import { TransitionLink } from "./PageTransition";
+import WideTitle from "./WideTitle";
 
 export default function ProjectsContent() {
   const { t, href } = useI18n();
-  const projects = t.projects;
-  const headingRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-  // Arriving through the page curtain, the entrance waits for it to lift.
-  const curtainOpen = useCurtainOpen();
+  const copy = t.ui.projects;
+  const previewRef = useRef<HTMLDivElement>(null);
+  const pointer = useRef({ x: 0, y: 0, toX: 0, toY: 0, on: false, frame: 0 });
 
   useEffect(() => {
-    if (!curtainOpen) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        headingRef.current?.querySelectorAll(".reveal-line") ?? [],
-        { y: "110%" },
-        {
-          y: "0%",
-          duration: 0.9,
-          stagger: 0.09,
-          ease: "power3.out",
-          delay: 0.25,
-        },
-      );
+    const p = pointer.current;
+    return () => cancelAnimationFrame(p.frame);
+  }, []);
 
-      gridRef.current?.querySelectorAll(".proj-card").forEach((card, i) => {
-        gsap.fromTo(
-          card,
-          { opacity: 0, y: 45 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.75,
-            ease: "power3.out",
-            delay: (i % 2) * 0.1,
-            scrollTrigger: { trigger: card, start: "top 88%" },
-          },
-        );
-      });
-    });
-    return () => ctx.revert();
-  }, [curtainOpen]);
+  // The picture trails the pointer up and down, staying in its own column.
+  const follow = () => {
+    const p = pointer.current;
+    const tick = () => {
+      const box = previewRef.current;
+      if (!box) return;
+      const ease = isStill() ? 1 : 0.14;
+      p.x += (p.toX - p.x) * ease;
+      p.y += (p.toY - p.y) * ease;
+      const W = window.innerWidth;
+      const left = W * 0.615 + (p.x / W - 0.5) * 24;
+      const lowest = window.innerHeight - box.offsetHeight - 16;
+      const top = Math.min(lowest, Math.max(16, p.y - box.offsetHeight / 2));
+      box.style.transform = `translate(${left}px, ${top}px)`;
+      p.frame =
+        p.on || Math.abs(p.toY - p.y) > 0.5 ? requestAnimationFrame(tick) : 0;
+    };
+    if (!p.frame) p.frame = requestAnimationFrame(tick);
+  };
+
+  const show = (i: number, x: number, y: number) => {
+    const p = pointer.current;
+    const box = previewRef.current;
+    if (!box) return;
+    if (!p.on) Object.assign(p, { x, y });
+    Object.assign(p, { toX: x, toY: y, on: true });
+    box.setAttribute("data-on", "");
+    const strip = box.firstElementChild as HTMLElement;
+    strip.style.transform = `translateY(${(-100 * i) / t.projects.length}%)`;
+    follow();
+  };
+  const hide = () => {
+    pointer.current.on = false;
+    previewRef.current?.removeAttribute("data-on");
+  };
 
   return (
-    <div className="bg-cream min-h-screen">
+    <>
       <main>
-        <div style={curtainAbove}>
-        {/* Page heading */}
-        <div className="bg-[#1a1a1a] w-full">
-          <div
-            ref={headingRef}
-            className="section pb-12"
-            style={{
-              borderBottom:
-                "1px solid color-mix(in srgb, #1a1a1a 12%, transparent)",
-            }}
-          >
-            <div className="h-16" />
-            <span className="label block mb-4">{t.projectsPage.label}</span>
-            <div className="overflow-clip">
-              <h1
-                className="reveal-line block font-bold tracking-[-0.03em] leading-[0.95] text-cream"
-                style={{ fontSize: "clamp(3rem, 8vw, 8rem)" }}
-              >
-                {t.projectsPage.title}{" "}
-                <span className="text-taupe">{t.projectsPage.titleAccent}</span>
-              </h1>
-            </div>
-            <div className="overflow-clip">
-              <p className="reveal-line block mt-8 text-[0.9rem] leading-[1.7] text-taupe max-w-xl">
-                {t.projectsPage.intro}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Projects grid */}
-        <div ref={gridRef} className="section pt-16">
-          <div className="grid grid-cols-1 gap-x-6 gap-y-14">
-            {projects.map((project) => {
+        <WideTitle {...copy} count={t.projects.length} />
+        <section data-tone="a" className="list" aria-label={copy.listLabel}>
+          <ul onPointerLeave={hide}>
+            {t.projects.map((project, i) => {
+              const brief = t.ui.briefs[project.slug];
               const { live, repos } = projectLinks(project);
+              const outside = live ?? repos[0]?.url;
+              const over = (event: PointerEvent) => {
+                if (event.pointerType === "mouse") {
+                  show(i, event.clientX, event.clientY);
+                }
+              };
+              const row = {
+                className: "list-row",
+                onPointerEnter: over,
+                onPointerMove: over,
+              };
+              const content: ReactNode = (
+                <>
+                  <span className="big-name">{project.title}</span>
+                  <span className="rows-role">{brief.kind}</span>
+                  <span className="rows-year">{brief.year}</span>
+                  {(project.caseStudy || outside) && (
+                    <svg
+                      aria-hidden="true"
+                      width="22"
+                      height="22"
+                      viewBox="0 0 22 22"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <path d="M4 18 18 4M6 4h12v12" />
+                    </svg>
+                  )}
+                  <Image
+                    src={projectImage[project.slug]}
+                    alt=""
+                    width={208}
+                    height={156}
+                    sizes="104px"
+                  />
+                </>
+              );
               return (
-                <article
-                  key={project.slug}
-                  className="proj-card group opacity-0 flex flex-col gap-6 md:flex-row md:gap-20"
-                >
-                  {/* Image */}
-                  <div
-                    className="relative overflow-hidden bg-light w-full md:w-1/2"
-                    style={{ aspectRatio: "16/9" }}
-                  >
-                    <Image
-                      src={project.image}
-                      alt={project.title}
-                      fill
-                      className="object-cover aspect-video transition-transform duration-700 group-hover:scale-[1.04]"
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                    />
-                  </div>
-                  <div className="w-full">
-                    {/* Info row */}
-                    <div
-                      className="flex items-start justify-between gap-4 pb-4 mb-4"
-                      style={{
-                        borderBottom:
-                          "1px solid color-mix(in srgb, #1a1a1a 10%, transparent)",
-                        paddingBlock: "1rem",
-                      }}
+                <Reveal as="li" key={project.slug} order={i}>
+                  <span id={project.slug} />
+                  {project.caseStudy ? (
+                    <TransitionLink
+                      {...row}
+                      href={href(`/projects/${project.slug}`)}
+                      label={project.title}
                     >
-                      <div>
-                        <h2 className="text-[1.15rem] font-semibold tracking-[-0.01em] text-[#1a1a1a] mb-1">
-                          {project.title}
-                        </h2>
-                        <p className="label">{project.category}</p>
-                      </div>
-                      <span className="label shrink-0 mt-0.5">
-                        {project.year}
-                      </span>
-                    </div>
-
-                    {/* Description */}
-                    <p
-                      className="text-[0.85rem] leading-[1.7] text-taupe mb-4"
-                      style={{ paddingBlock: "0.25rem" }}
+                      {content}
+                    </TransitionLink>
+                  ) : outside ? (
+                    <a
+                      {...row}
+                      href={outside}
+                      target="_blank"
+                      rel="noopener noreferrer"
                     >
-                      {project.description}
-                    </p>
-
-                    {/* Tech + links */}
-                    <div
-                      className="flex flex-wrap items-center gap-2 mb-4"
-                      style={{ paddingBlock: "1rem" }}
-                    >
-                      {project.tech.slice(0, 4).map((tech) => (
-                        <span key={tech} className="tag">
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="flex flex-wrap gap-3">
-                      {project.caseStudy && (
-                        <TransitionLink
-                          href={href(`/projects/${project.slug}`)}
-                          label={`${project.title} · ${t.caseStudy.counter}`}
-                          className="btn btn-filled text-[0.7rem] py-1 px-4"
-                        >
-                          <ArrowLabel text={t.projectsPage.caseStudy} />
-                        </TransitionLink>
-                      )}
-                      {live && (
-                        <a
-                          href={live}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn text-[0.7rem] py-[0.45rem] px-4"
-                        >
-                          <ArrowLabel text={t.projectsPage.viewSite} />
-                        </a>
-                      )}
-                      {repos.map((repo) => (
-                        <a
-                          key={repo.url}
-                          href={repo.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn text-[0.7rem] py-[0.45rem] px-4"
-                        >
-                          <ArrowLabel
-                            text={
-                              repo.label
-                                ? t.projectsPage.githubPart.replace("{part}", repo.label)
-                                : t.projectsPage.github
-                            }
-                          />
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                </article>
+                      {content}
+                    </a>
+                  ) : (
+                    <div {...row}>{content}</div>
+                  )}
+                </Reveal>
               );
             })}
-          </div>
-        </div>
-        </div>
-
-        <Footer />
+          </ul>
+        </section>
       </main>
-    </div>
+      <Footer />
+      <div ref={previewRef} className="preview" aria-hidden="true">
+        <div>
+          {t.projects.map((project) => (
+            <Image
+              key={project.slug}
+              src={projectImage[project.slug]}
+              alt=""
+              width={800}
+              height={600}
+              sizes="400px"
+              loading="eager"
+            />
+          ))}
+        </div>
+      </div>
+    </>
   );
 }

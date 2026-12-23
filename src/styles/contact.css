@@ -1,0 +1,252 @@
+.contact {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 4vw, 80px);
+  min-height: 100svh;
+  padding: clamp(110px, 8.4vw, 150px) var(--pad) var(--pad);
+}
+.contact-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 60px;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: auto;
+  padding: 26px;
+}
+.contact-card i {
+  z-index: -1;
+}
+.contact h1 {
+  font-size: clamp(44px, 6.1vw, 118px);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+}
+.contact-mail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-top: 20px;
+}
+.contact-mail .mono {
+  width: 100%;
+}
+.contact-mail a {
+  font-size: clamp(20px, 2.1vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.contact-form {
+  align-self: center;
+  padding: 30px 0;
+}
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 34px 20px;
+}
+.form fieldset,
+.form .wide-field,
+.form-send {
+  grid-column: 1 / 3;
+}
+.form label > span:first-child,
+.form legend {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.form fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.form legend {
+  margin-bottom: 12px;
+}
+.field {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 0;
+  background: linear-gradient(var(--bright), var(--bright)) 0 100% / 0 2px
+    no-repeat;
+  border-bottom: 2px solid color-mix(in srgb, currentColor 38%, transparent);
+  background-origin: border-box;
+  font-size: clamp(19px, 1.5vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  outline: 0;
+  resize: vertical;
+  transition:
+    background-size 0.5s var(--out),
+    border-color 0.2s;
+}
+.field::placeholder {
+  color: currentColor;
+  opacity: 0.62;
+}
+.field:hover {
+  border-color: color-mix(in srgb, currentColor 70%, transparent);
+}
+.field:focus {
+  background-size: 100% 2px;
+  border-color: var(--bright);
+}
+.field[aria-invalid="true"] {
+  border-color: #ff8a73;
+}
+.chip {
+  position: relative;
+}
+.chip input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.form .chip span {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1.5px solid color-mix(in srgb, currentColor 38%, transparent);
+  border-radius: 6px;
+  font-weight: 500;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    transform 0.4s var(--out);
+}
+.chip:hover span {
+  border-color: currentColor;
+  transform: translateY(-2px);
+}
+.chip input:checked + span {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+.chip input:focus-visible + span {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+.form-send {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  margin-top: 4px;
+}
+.form-error {
+  color: #ffb3a4;
+  font-weight: 500;
+}
+.trap {
+  position: absolute;
+  left: -9999px;
+}
+.sent {
+  outline: 0;
+}
+.sent .h2 {
+  overflow-wrap: anywhere;
+  font-size: clamp(44px, 6vw, 118px);
+  text-align: left;
+}
+.sent p {
+  margin: 16px 0 28px;
+  font-size: 22px;
+}
+.contact-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px 30px;
+  padding: 26px var(--pad);
+  border-top: 1px solid var(--rule);
+  font-weight: 500;
+}
+.contact-foot p {
+  display: flex;
+  gap: 22px;
+}
+
+/* ─── 404 ─── */
+.lost {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 110px var(--pad) 60px;
+  overflow: clip;
+  text-align: center;
+}
+.lost h1 {
+  font-size: 44vw;
+  font-weight: 600;
+  line-height: 0.76;
+  letter-spacing: -0.065em;
+}
+.lost h1 > span {
+  display: block;
+  padding: 0.04em 0.06em;
+  overflow: clip;
+}
+.lost p {
+  margin: 34px 0 28px;
+  font-size: clamp(20px, 2vw, 38px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.lost > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+@media (max-width: 760px) {
+  .contact {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-top: 112px;
+  }
+  .contact-card {
+    min-height: 330px;
+  }
+  .contact h1 {
+    font-size: 12vw;
+  }
+  .contact-mail a {
+    font-size: 20px;
+  }
+  .contact-form {
+    align-self: stretch;
+  }
+  .form {
+    grid-template-columns: 1fr;
+  }
+  .form fieldset,
+  .form .wide-field,
+  .form-send {
+    grid-column: 1;
+  }
+  .form-send {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .contact-foot {
+    flex-direction: column;
+  }
+  .contact-foot a {
+    min-height: 32px;
+  }
+}

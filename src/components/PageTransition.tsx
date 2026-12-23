@@ -12,90 +12,116 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import { closeCurtain, openCurtain } from "./pageCurtain";
+import { isStill } from "./motion/hooks";
+import { useScrollTo } from "./SmoothScroll";
 
 type Go = (href: string, label: string) => void;
 
 const TransitionContext = createContext<Go | null>(null);
 
 /**
- * The curtain between pages: a dark panel rises with the same curve as the
- * menu overlay, names where you are going, and pulls away once the new route
- * has rendered underneath. Only links rendered with `TransitionLink` use it;
- * back/forward and every other link navigate as before.
+ * Between pages the menu's two halves meet over the screen, name the next page
+ * between brackets, then carry on in the same direction and uncover it. While
+ * they are closed `data-hold` keeps the new page's entrance waiting.
+ *
+ * Only `TransitionLink` uses it: back/forward navigate as usual.
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const coverRef = useRef<HTMLDivElement>(null);
+  const scrollTo = useScrollTo();
+  const curtainRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
-  // Set while the curtain is down and a navigation is on its way.
+  // Set while the curtain is closed and a navigation is on its way.
   const pendingRef = useRef(false);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const failSafeRef = useRef(0);
 
-  const lift = useCallback(() => {
-    const cover = coverRef.current;
-    const label = labelRef.current;
-    if (!cover || !label) return;
+  const open = useCallback(() => {
+    const curtain = curtainRef.current;
+    if (!curtain) return;
+    const [left, right] = curtain.querySelectorAll("i");
+    const brackets = curtain.querySelectorAll("b");
     window.clearTimeout(failSafeRef.current);
     timelineRef.current?.kill();
     timelineRef.current = gsap
-      .timeline()
-      .to(label, { yPercent: -110, duration: 0.4, ease: "power3.in" }, 0.15)
-      // The page below starts its own entrance as the curtain starts to move.
-      .add(openCurtain, "-=0.1")
-      .to(
-        cover,
-        { clipPath: "inset(0% 0% 100% 0%)", duration: 0.8, ease: "power4.inOut" },
-        "<",
-      )
-      .set(cover, { display: "none" });
+      .timeline({ delay: 0.12 })
+      .to(labelRef.current, {
+        yPercent: -110,
+        duration: 0.35,
+        ease: "power3.in",
+      })
+      .to(brackets, { opacity: 0, duration: 0.25 }, "<0.1")
+      .add(() => {
+        delete document.documentElement.dataset.hold;
+      }, "-=0.02")
+      .to(left, { yPercent: 101, duration: 0.8, ease: "power4.inOut" }, "<")
+      .to(right, { yPercent: -101, duration: 0.8, ease: "power4.inOut" }, "<")
+      .set(curtain, { display: "none" });
   }, []);
 
-  const go = useCallback<Go>(
-    (href, label) => {
-      if (pendingRef.current) return;
-      const cover = coverRef.current;
-      const text = labelRef.current;
-      const target = new URL(href, window.location.href).pathname;
-      if (
-        !cover ||
-        !text ||
-        target === window.location.pathname ||
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
+  const go: Go = (href, label) => {
+    if (pendingRef.current) return;
+    const curtain = curtainRef.current;
+    const target = new URL(href, window.location.href);
+
+    if (target.pathname === window.location.pathname) {
+      scrollTo(target.hash);
+      return;
+    }
+    if (!curtain || !labelRef.current || isStill()) {
+      router.push(href);
+      return;
+    }
+
+    pendingRef.current = true;
+    labelRef.current.textContent = label;
+    const [left, right] = curtain.querySelectorAll("i");
+    const brackets = curtain.querySelectorAll("b");
+    timelineRef.current?.kill();
+    timelineRef.current = gsap
+      .timeline()
+      .set(curtain, { display: "block" })
+      .fromTo(
+        left,
+        { yPercent: -101 },
+        { yPercent: 0, duration: 0.75, ease: "power4.inOut" },
+      )
+      .fromTo(
+        right,
+        { yPercent: 101 },
+        { yPercent: 0, duration: 0.75, ease: "power4.inOut" },
+        "<",
+      )
+      .fromTo(
+        brackets,
+        { opacity: 0, x: (i) => (i ? -40 : 40) },
+        { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" },
+        "-=0.25",
+      )
+      .fromTo(
+        labelRef.current,
+        { yPercent: 110 },
+        { yPercent: 0, duration: 0.5, ease: "power3.out" },
+        "<",
+      )
+      .add(() => {
+        document.documentElement.dataset.hold = "";
         router.push(href);
-        return;
-      }
+        // A route that never commits must not leave the screen covered.
+        failSafeRef.current = window.setTimeout(() => {
+          pendingRef.current = false;
+          open();
+        }, 6000);
+      });
+  };
 
-      pendingRef.current = true;
-      text.textContent = label;
-      closeCurtain();
-      timelineRef.current?.kill();
-      timelineRef.current = gsap
-        .timeline()
-        .set(cover, { display: "grid", clipPath: "inset(100% 0% 0% 0%)" })
-        .to(cover, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "power4.inOut" })
-        .fromTo(text, { yPercent: 110 }, { yPercent: 0, duration: 0.5, ease: "power3.out" }, "-=0.25")
-        .add(() => {
-          router.push(href);
-          // A route that never commits must not leave the screen covered.
-          failSafeRef.current = window.setTimeout(() => {
-            pendingRef.current = false;
-            lift();
-          }, 6000);
-        });
-    },
-    [router, lift],
-  );
-
-  // The new route has rendered: lift the curtain off it.
+  // The new route has rendered underneath.
   useEffect(() => {
     if (!pendingRef.current) return;
     pendingRef.current = false;
-    lift();
-  }, [pathname, lift]);
+    open();
+  }, [pathname, open]);
 
   useEffect(
     () => () => {
@@ -108,34 +134,27 @@ export function PageTransition({ children }: { children: ReactNode }) {
   return (
     <TransitionContext.Provider value={go}>
       {children}
-      <div
-        ref={coverRef}
-        aria-hidden="true"
-        style={{
-          position: "fixed",
-          inset: 0,
-          zIndex: 2000,
-          background: "#1a1a1a",
-          display: "none",
-          placeItems: "center",
-          clipPath: "inset(100% 0% 0% 0%)",
-        }}
-      >
-        <span style={{ display: "block", overflow: "clip" }}>
-          <span
-            ref={labelRef}
-            className="label"
-            style={{ display: "block", fontSize: "0.75rem", letterSpacing: "0.14em" }}
-          />
-        </span>
+      <div ref={curtainRef} className="curtain" aria-hidden="true">
+        <i />
+        <i />
+        <p>
+          <b>[</b>
+          <span>
+            <span ref={labelRef} />
+          </span>
+          <b>]</b>
+        </p>
       </div>
     </TransitionContext.Provider>
   );
 }
 
-type TransitionLinkProps = Omit<ComponentProps<typeof Link>, "href" | "onNavigate"> & {
+type TransitionLinkProps = Omit<
+  ComponentProps<typeof Link>,
+  "href" | "onNavigate"
+> & {
   href: string;
-  /** What the curtain says while it covers the screen, e.g. "Newmann · Case study". */
+  /** What the curtain says while it covers the screen, e.g. "Newmann". */
   label: string;
 };
 

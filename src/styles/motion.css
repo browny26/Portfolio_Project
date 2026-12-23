@@ -1,0 +1,176 @@
+/*
+ * Movement shared by every page.
+ *
+ *   data-js    on <html>: scripts run, so things may start hidden
+ *   data-hold  on <html>: the loader or the page transition covers the page;
+ *              entrances wait until it is removed
+ *   data-in    on an element: it has been scrolled into view
+ */
+
+/* ─── On load: titles rise out of their own line ─── */
+.enter-line {
+  display: block;
+  overflow: hidden;
+  margin: -0.03em 0;
+  padding: 0.06em 0.08em 0.02em;
+}
+.enter-line > span {
+  display: block;
+  animation: rise 1s var(--rise) calc(var(--i, 0) * 0.1s) backwards;
+}
+.enter-letter {
+  display: inline-block;
+  animation: rise 0.95s var(--rise) calc(var(--i, 0) * 0.035s) backwards;
+}
+.enter-fade {
+  animation: appear 0.8s calc(0.35s + var(--i, 0) * 0.1s) var(--out) backwards;
+}
+@keyframes rise {
+  from {
+    transform: translateY(108%);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+[data-hold] :is(.enter-line > span, .enter-letter, .enter-fade) {
+  animation-play-state: paused;
+}
+
+/* ─── On scroll ─── */
+.lines > span {
+  display: block;
+  clip-path: inset(-0.12em -1em -0.18em);
+}
+.lines > span > span {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-js] .lines > span > span {
+    transform: translateY(125%);
+    transition: transform 1.05s var(--rise) calc(var(--i, 0) * 0.1s);
+  }
+  [data-js] .reveal {
+    opacity: 0;
+    transform: translateY(36px);
+    transition:
+      opacity 0.8s calc(var(--i, 0) * 0.08s),
+      transform 0.95s var(--out) calc(var(--i, 0) * 0.08s);
+  }
+  [data-js] .wipe {
+    clip-path: inset(0 0 100% 0 round 14px);
+    transition: clip-path 1.1s var(--door);
+  }
+  [data-js] .wipe > * {
+    transform: scale(1.18);
+    transition: transform 1.5s var(--rise);
+  }
+
+  [data-js]:not([data-hold]) .lines[data-in] > span > span,
+  [data-js]:not([data-hold]) .reveal[data-in] {
+    opacity: 1;
+    transform: none;
+  }
+  [data-js]:not([data-hold]) .wipe[data-in] {
+    clip-path: inset(0 0 0 0 round 14px);
+  }
+  [data-js]:not([data-hold]) .wipe[data-in] > * {
+    transform: none;
+  }
+}
+
+/* A word that melts into focus. */
+.soft {
+  display: inline-block;
+  margin: -0.1em -0.06em;
+  padding: 0.1em 0.06em;
+  filter: url("#goo");
+}
+.soft > span {
+  display: inline-block;
+  filter: blur(0.03em);
+  transition: filter 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-js] .soft:not([data-in]) > span,
+.soft:hover > span {
+  filter: blur(0.095em);
+}
+
+/* A brush stroke under a phrase. */
+.marked {
+  position: relative;
+  white-space: nowrap;
+}
+.marked svg {
+  position: absolute;
+  bottom: -0.11em;
+  left: -1%;
+  width: 102%;
+  height: 0.2em;
+  overflow: visible;
+  clip-path: inset(-200% -5%);
+  filter: url("#brush");
+  transition: clip-path 0.9s 0.35s cubic-bezier(0.6, 0, 0.2, 1);
+}
+[data-js] .marked:not([data-in]) svg {
+  clip-path: inset(-200% 105% -200% -5%);
+}
+
+/* Text that lights up word by word as it is read. */
+.fill {
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.fill span {
+  transition: opacity 0.35s;
+}
+
+/* ─── On hover: a label rolls over into its own copy ─── */
+.roll {
+  position: relative;
+  display: inline-block;
+  overflow: clip;
+}
+.roll > span {
+  position: relative;
+  display: inline-block;
+  transition: transform 0.45s var(--rise);
+}
+.roll > span::after {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  white-space: nowrap;
+  content: attr(data-text);
+  content: attr(data-text) / "";
+}
+.arrow {
+  display: inline-block;
+  transition: transform 0.45s var(--out);
+}
+@media (hover: hover) {
+  :is(a, button):hover .roll > span {
+    transform: translateY(-100%);
+  }
+  :is(a, button):hover .arrow {
+    transform: translate(3px, -3px);
+  }
+}
+:is(a, button):focus-visible .roll > span {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

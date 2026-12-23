@@ -98,7 +98,6 @@ export default async function CaseStudyPage({
       />
       <CaseStudy
         project={{ ...project, caseStudy: project.caseStudy }}
-        index={index + 1}
         next={next}
       />
     </>

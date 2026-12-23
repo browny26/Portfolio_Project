@@ -30,7 +30,7 @@ export type CaseStudy = {
    * the challenge and the process when present.
    */
   focus?: { label: string; title: string; body: string; points: string[] }[];
-  process:{ title: string; body: string; image: CaseStudyImage }[];
+  process: { title: string; body: string; image: CaseStudyImage }[];
   decisions: { title: string; why: string; tradeoff: string }[];
   results: { value: string; label: string }[];
   gallery: CaseStudyImage[];
@@ -83,14 +83,172 @@ export type Experience = {
 };
 
 export const contactSubjects = [
-  "landing",
+  "website",
+  "webapp",
   "ecommerce",
-  "fullstack",
+  "ai",
   "job",
   "other",
 ] as const;
 
 export type ContactSubject = (typeof contactSubjects)[number];
+
+/**
+ * A line of display type. `soft` marks the word that melts into focus, `mark`
+ * the phrase that gets a brush stroke under it.
+ */
+export type Line = string | (string | { soft: string } | { mark: string })[];
+
+type Fact = { value: string; label: string };
+
+/** A full-width title and the font size, in vw, at which it spans the page. */
+type WideTitle = { title: string; fit: number };
+
+export type ProjectBrief = { kind: string; year: string };
+
+export type StoryCard = { text: string; items: string[] };
+
+export type CaseBrief = ProjectBrief & {
+  /** Font size, in vw, at which the project's name spans the page. */
+  fit: number;
+  lead: string;
+  challenge: string;
+  steps: { title: string; text: string; alt: string }[];
+  number: { value: string; text: string };
+  /** Short names for `caseStudy.decisions`, in the same order. */
+  decisions: string[];
+  /** The cards that sum up the long version. */
+  story: Record<
+    "overview" | "challenge" | "process" | "results" | "lessons",
+    StoryCard
+  > & {
+    tools: {
+      text: string;
+      groups: { label: string; names: string; use: string }[];
+    };
+    /** Words that scroll by in the challenge's card. */
+    words: string[];
+  };
+};
+
+export type Job = {
+  company: string;
+  role: string;
+  period: string;
+  text: string;
+  stack: string;
+  /** The case study about it, if there is one. */
+  project?: string;
+};
+
+export type UiCopy = {
+  home: {
+    title: string[];
+    /** The words the last line of the title keeps turning into. */
+    words: string[];
+    who: string[];
+    latest: string;
+    galleryLabel: string;
+    view: string;
+    place: string;
+    studio: Line[];
+    studioNote: string;
+    studioCta: string;
+    facts: Fact[];
+    servicesTitle: Line[];
+    servicesNote: string;
+    servicesLabel: string;
+    servicesList: string;
+    servicesCta: string;
+    services: { title: string; text: string; items: string[] }[];
+    aiVerbs: string[];
+    pathTitle: Line[];
+    pathNote: string;
+    pathLabel: string;
+  };
+  jobs: Job[];
+  menu: {
+    home: string;
+    label: string;
+    role: string;
+    place: string;
+    email: string;
+    social: string;
+    status: string;
+    statusValue: string;
+    language: string;
+  };
+  /** Labels in the panel with a job's full story. */
+  jobPanel: Record<
+    "role" | "period" | "company" | "place" | "work" | "tools" | "project",
+    string
+  >;
+  footer: {
+    title: string[];
+    cta: string;
+    label: string;
+    path: string;
+    mail: string;
+    big: string;
+    bigFit: number;
+    bigLabel: string;
+    top: string;
+  };
+  projects: WideTitle & { intro: string; listLabel: string };
+  case: {
+    back: string;
+    role: string;
+    period: string;
+    client: string;
+    stack: string;
+    visit: string;
+    choices: Line[];
+    detail: Line[];
+    detailLabel: string;
+    /** Over the list in each card of the long version. */
+    inShort: string;
+    read: string;
+    close: string;
+    tools: string;
+    lessons: string;
+    next: string;
+  };
+  briefs: Record<string, ProjectBrief | CaseBrief>;
+  about: WideTitle & {
+    intro: string;
+    bio: string;
+    facts: Fact[];
+    cv: Record<Locale, string>;
+    toolsTitle: Line[];
+    tools: { label: string; items: string[] }[];
+    worked: string;
+    studied: string;
+    education: { period: string; title: string; kind: string; place: string }[];
+  };
+  contact: {
+    title: string[];
+    reply: string;
+    mail: string;
+    copy: string;
+    copied: string;
+    copyFailed: string;
+    name: string;
+    namePlaceholder: string;
+    email: string;
+    emailPlaceholder: string;
+    subject: string;
+    message: string;
+    messagePlaceholder: string;
+    send: string;
+    sending: string;
+    errors: { name: string; email: string; message: string; send: string };
+    /** "{name}" is replaced with the sender's name. */
+    thanks: string;
+    thanksNote: string;
+    again: string;
+  };
+  notFound: { text: string; home: string; projects: string };
+};
 
 export type Dictionary = {
   /** Accessible name of the link to the CV in each language, e.g. "CV in English (PDF)". */
@@ -111,16 +269,6 @@ export type Dictionary = {
     notFoundTitle: string;
   };
 
-  notFound: {
-    label: string;
-    code: string;
-    title: string;
-    titleAccent: string;
-    body: string;
-    home: string;
-    projects: string;
-  };
-
   nav: {
     projects: string;
     about: string;
@@ -135,15 +283,6 @@ export type Dictionary = {
     openMenu: string;
     closeMenu: string;
     switchLanguage: string;
-    info: {
-      status: string;
-      statusValue: string;
-      email: string;
-      linkedin: string;
-      cv: string;
-      location: string;
-      locationValue: string;
-    };
   };
 
   hero: {
@@ -152,12 +291,6 @@ export type Dictionary = {
     based: string;
     availability: string;
     blurb: string;
-  };
-
-  projectsBanner: {
-    label: string;
-    title: string;
-    titleItalic: string;
   };
 
   services: {
@@ -173,23 +306,9 @@ export type Dictionary = {
     groups: Record<string, string[]>;
   };
 
-  /** The short "who I am" on the home page, between the hero and the work. It leads to the About page. */
-  aboutTeaser: {
-    label: string;
-    bio: string;
-    /** Phrases of the bio that get highlighted as the reader scrolls past them. */
-    highlights: string[];
-    cta: string;
-  };
-
-  /** The About page: its heading, then the full bio with the facts under it. */
+  /** The full bio with its facts, for the structured data and /llms.txt. */
   about: {
-    label: string;
-    title: string;
-    titleAccent: string;
     bio: string;
-    /** Phrases of the bio that get highlighted as the reader scrolls past them. */
-    highlights: string[];
     facts: {
       location: string;
       locationValue: string;
@@ -206,111 +325,26 @@ export type Dictionary = {
   experience: {
     label: string;
     title: string;
-    timeline: {
-      /** Accessible name of the chart. */
-      label: string;
-      today: string;
-      exact: string;
-      yearOnly: string;
-      ongoing: string;
-    };
     items: Experience[];
   };
 
-  footer: {
-    line1: string;
-    line2: string;
-    cta: string;
-    role: string;
-    github: string;
-    linkedin: string;
-  };
-
-  projectsPage: {
-    label: string;
-    title: string;
-    titleAccent: string;
-    intro: string;
-    caseStudy: string;
-    viewSite: string;
-    github: string;
-    /** GitHub button for one of several repositories; "{part}" is its label. */
-    githubPart: string;
-  };
-
-  contactPage: {
-    label: string;
-    title: string;
-    titleAccent: string;
-    intro: string;
-    copyEmail: string;
-    emailCopied: string;
-    /** Shown when the clipboard is unavailable and the address is selected instead. */
-    emailSelected: string;
-    openMail: string;
-    status: string;
-    statusValue: string;
-    reply: string;
-    replyValue: string;
-    phone: string;
-    location: string;
-    locationValue: string;
-    socials: string;
-    cv: string;
-    formTitle: string;
-    nameLabel: string;
-    namePlaceholder: string;
-    emailLabel: string;
-    emailPlaceholder: string;
-    subjectLabel: string;
-    subjects: Record<ContactSubject, string>;
-    messageLabel: string;
-    messagePlaceholder: string;
-    errors: {
-      name: string;
-      email: string;
-      message: string;
-      send: string;
-    };
-    sending: string;
-    send: string;
-    sentTitle: string;
-    sentBody: string;
-    /** "{subject}" and "{count}" are replaced with the message's subject and length. */
-    sentRecap: string;
-    noSubject: string;
-    again: string;
-  };
+  contactSubjects: Record<ContactSubject, string>;
 
   caseStudy: {
-    allProjects: string;
-    counter: string;
-    role: string;
-    /** Section label for the "what I personally did" paragraph. */
     myRole: string;
-    type: string;
-    year: string;
-    category: string;
-    viewSite: string;
-    github: string;
-    githubPart: string;
     overview: string;
     challenge: string;
     focus: string;
-    focusTitle: string;
     process: string;
-    processTitle: string;
     decisions: string;
-    decisionsTitle: string;
-    why: string;
     tradeoff: string;
     results: string;
-    resultsTitle: string;
     gallery: string;
     learnings: string;
-    nextProject: string;
-    moreWork: string;
   };
 
   projects: Project[];
+
+  /** The short copy of the interface, in its own file per language. */
+  ui: UiCopy;
 };

@@ -1,0 +1,211 @@
+.bio {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: clamp(24px, 10vw, 150px);
+  align-items: start;
+  padding: var(--pad) var(--pad) clamp(90px, 9vw, 160px);
+}
+.panel {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.bio .fill {
+  padding-top: clamp(20px, 3vw, 60px);
+  font-size: clamp(28px, 3.3vw, 64px);
+  line-height: 1.08;
+  text-wrap: pretty;
+}
+.bio dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px 24px;
+  margin-top: clamp(40px, 4.6vw, 90px);
+}
+.bio-cv {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 40px;
+}
+
+.tools {
+  padding-bottom: clamp(110px, 10vw, 180px);
+}
+.tools dl > div {
+  display: grid;
+  grid-template-columns: 24% 1fr;
+  gap: 20px;
+  align-items: baseline;
+  padding: 26px var(--pad) 30px;
+  border-top: 1px solid var(--rule);
+}
+.tools dl > div:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.tools dd {
+  font-size: clamp(25px, 3.1vw, 60px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+.tools dd span {
+  display: inline-block;
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--out);
+}
+@media (hover: hover) {
+  .tools dd:hover span:not(:hover) {
+    opacity: 0.4;
+  }
+  .tools dd span:hover {
+    transform: translateY(-0.08em);
+  }
+}
+
+.tiles {
+  padding: clamp(120px, 11vw, 200px) var(--pad) 130px;
+}
+.tiles .h2 {
+  margin-bottom: 28px;
+  text-align: left;
+}
+.tiles ul + .h2 {
+  margin-top: clamp(90px, 8vw, 150px);
+}
+.tiles ul {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 12px;
+}
+.tiles li {
+  display: flex;
+  grid-column: span 5;
+}
+.tiles li > div {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: clamp(230px, 18.5vw, 360px);
+  padding: 20px;
+  border-radius: 14px;
+  background: #10151f;
+  transition:
+    background-color 0.35s,
+    color 0.35s,
+    transform 0.5s var(--out);
+}
+.tiles li:first-child,
+.tiles li:nth-child(4) {
+  grid-column: span 7;
+}
+.tiles .jobs li:first-child {
+  grid-row: span 2;
+}
+.tiles .jobs li:first-child > div {
+  background: var(--gradient);
+}
+.tiles h3 {
+  margin: auto 0 10px;
+  font-size: clamp(32px, 3.3vw, 64px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+.tiles .jobs li:first-child h3 {
+  font-size: clamp(48px, 7.6vw, 146px);
+  line-height: 0.85;
+}
+/* The whole tile opens the job's panel. */
+.tiles h3 button {
+  text-align: left;
+  text-transform: inherit;
+}
+.tiles h3 button::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  content: "";
+}
+.tiles h3 button:focus-visible {
+  outline: 0;
+}
+.tiles h3 button:focus-visible::after {
+  outline: 2px solid var(--bright);
+  outline-offset: 3px;
+}
+.tiles .arrow {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  font-size: 22px;
+  transition: transform 0.4s var(--out);
+}
+.tiles .mono {
+  margin-bottom: 40px;
+}
+.tiles .role {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.copy {
+  font-size: clamp(18px, 1.55vw, 30px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.tiles .copy {
+  max-width: 24em;
+}
+.tiles .school li > div {
+  background: var(--paper);
+  color: var(--ink);
+}
+.tiles .school li + li > div {
+  background: var(--sky);
+}
+@media (hover: hover) {
+  .tiles li > div:hover {
+    transform: translateY(-6px);
+  }
+  .tiles li > div:hover .arrow {
+    transform: translate(3px, -3px);
+  }
+  .tiles .jobs li:not(:first-child) > div:hover {
+    background: var(--blue);
+  }
+  .tiles .school li > div:hover {
+    background: #fff;
+  }
+}
+
+@media (max-width: 760px) {
+  .bio {
+    grid-template-columns: 1fr;
+  }
+  .panel {
+    aspect-ratio: 1;
+  }
+  .tools dl > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .tiles ul {
+    display: flex;
+    flex-direction: column;
+  }
+  .tiles li > div {
+    min-height: 210px;
+  }
+  .tiles .jobs li:first-child > div {
+    min-height: 300px;
+  }
+  .tiles .jobs li:first-child h3 {
+    font-size: 12.6vw;
+  }
+}

@@ -62,7 +62,7 @@ export async function sendContactMessage(
   // The notification is for the site's owner, so it is always in Italian.
   const it = await getDictionary("it");
   const topic = subject
-    ? it.contactPage.subjects[subject as ContactSubject]
+    ? it.contactSubjects[subject as ContactSubject]
     : "Senza oggetto";
 
   const resend = new Resend(apiKey);
