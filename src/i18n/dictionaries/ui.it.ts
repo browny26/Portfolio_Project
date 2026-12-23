@@ -52,7 +52,7 @@ const ui: UiCopy = {
   },
   jobs: [
     { company: "Contactlab", role: "Frontend Developer", period: "2026 — oggi", text: "Costruisco il front-end di una Customer Data Platform.", stack: "React · TypeScript · fp-ts" },
-    { company: "Newmann AI", role: "Founding Engineer & Tech Lead", period: "2024 — oggi", text: "Guido architettura, AI e infrastruttura dal primo giorno.", stack: "Next.js · Spring Boot · Pinecone", project: "newmann" },
+    { company: "Newmann AI", role: "Founding Engineer & Tech Lead", period: "2025 — oggi", text: "Guido architettura, AI e infrastruttura dal primo giorno.", stack: "Next.js · Spring Boot · Pinecone", project: "newmann" },
     { company: "Sacith", role: "Full Stack Developer freelance", period: "2025 — oggi", text: "Sito, catalogo e gestionale. Traffico organico: +35%.", stack: "Next.js · Supabase · PHP", project: "sacith" },
     { company: "Macrobite", role: "Founding Engineer", period: "2025 — oggi", text: "Cibo in armadietti refrigerati, sbloccati con un QR code.", stack: "React · TypeScript · Supabase" },
     { company: "HRM Group", role: "Junior Developer", period: "2024 — 2026", text: "Ho creato da zero il front-end del prodotto principale.", stack: "Next.js · TypeScript · Spring Boot" },
@@ -115,7 +115,7 @@ const ui: UiCopy = {
     newmann: {
       fit: 19.31,
       kind: "Assistente email con l’AI",
-      year: "2024 — oggi",
+      year: "2025 — oggi",
       lead: "Un assistente email con l’AI che legge la posta e risponde con la tua voce.",
       challenge: "Un modello generico sa scrivere un’email educata. Non sa scrivere la tua.",
       steps: [

@@ -6,7 +6,7 @@ const newmannCaseStudy: CaseStudy = {
     "An AI email assistant that reads your inbox the way you do: it drafts replies in your own voice, and lets you automate labels and rules either by building them or by describing them in a chat.",
   role: "Founding Engineer & Tech Lead",
   client: "Newmann AI",
-  timeline: "2024 to Present",
+  timeline: "2025 to Present",
   hero: {
     src: "/imgs/newmann-landing.webp",
     alt: "Newmann inbox dashboard shown on a laptop mockup",
@@ -555,7 +555,7 @@ const projects: Project[] = [
     title: "Newmann",
     subtitle: "AI Email Assistant",
     category: "Web Development · AI Engineering",
-    year: "2024 to Present",
+    year: "2025 to Present",
     description:
       "B2B SaaS platform that drafts email replies in your own voice and turns plain-language descriptions into inbox automations, across Gmail and Outlook.",
     tech: [
@@ -919,8 +919,8 @@ const en: Dictionary = {
         role: "Founding Engineer & Tech Lead",
         company: "Newmann AI",
         location: "Remote",
-        period: "2024 — Present",
-        start: "2024",
+        period: "2025 — Present",
+        start: "2025",
         tech: [
           "Next.js",
           "TypeScript",

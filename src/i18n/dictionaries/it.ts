@@ -6,7 +6,7 @@ const newmannCaseStudy: CaseStudy = {
     "Un assistente email con AI che legge la posta come la leggeresti tu: scrive bozze di risposta con la tua voce e permette di automatizzare etichette e regole, costruendole a mano oppure descrivendole in chat.",
   role: "Founding Engineer & Tech Lead",
   client: "Newmann AI",
-  timeline: "Dal 2024 a oggi",
+  timeline: "Dal 2025 a oggi",
   hero: {
     src: "/imgs/newmann-landing.webp",
     alt: "La dashboard della posta di Newmann mostrata su un mockup di laptop",
@@ -555,7 +555,7 @@ const projects: Project[] = [
     title: "Newmann",
     subtitle: "Assistente Email AI",
     category: "Sviluppo Web · AI Engineering",
-    year: "Dal 2024 a oggi",
+    year: "Dal 2025 a oggi",
     description:
       "Piattaforma SaaS B2B che scrive bozze di risposta con la tua voce e trasforma descrizioni in linguaggio naturale in automazioni per la casella di posta, su Gmail e Outlook.",
     tech: [
@@ -921,8 +921,8 @@ const it: Dictionary = {
         role: "Founding Engineer & Tech Lead",
         company: "Newmann AI",
         location: "Da remoto",
-        period: "2024 — oggi",
-        start: "2024",
+        period: "2025 — oggi",
+        start: "2025",
         tech: [
           "Next.js",
           "TypeScript",
