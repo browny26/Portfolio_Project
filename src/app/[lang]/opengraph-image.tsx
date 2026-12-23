@@ -1,5 +1,8 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { isLocale } from "@/i18n/config";
+import sharp from "sharp";
+import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 
 /**
@@ -7,15 +10,20 @@ import { getDictionary } from "@/i18n/dictionaries";
  * `app/[lang]/opengraph-image.tsx` so Next.js's file-based metadata pipeline
  * auto-attaches the right one for whichever locale the URL is in.
  *
- * Midnight blue into the site's gradient, so a shared link previews like the
- * home page rather than a generic brand card.
+ * Set on the site's own gradient. That is a WebP, which `next/og` cannot read:
+ * `gradient-share.jpg` is the same picture, cropped to the card.
  */
 
 export const alt = "Luisa Cerin Ogbeiwi — Software & AI Developer";
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 export const dynamicParams = false;
+
+/** Without its own, the layout's is ignored and every request draws the card. */
+export function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
 
 export default async function Image({
   params,
@@ -26,14 +34,19 @@ export default async function Image({
   const t = isLocale(lang)
     ? await getDictionary(lang)
     : await getDictionary("it");
+  const gradient = await readFile(
+    join(process.cwd(), "public/imgs/home/gradient-share.jpg"),
+    "base64",
+  );
 
-  return new ImageResponse(
+  const card = new ImageResponse(
     (
       <div
         style={{
           width: "100%",
           height: "100%",
-          background: "linear-gradient(115deg, #05070d 30%, #0d47b5 75%, #8ec1ff 118%)",
+          backgroundImage: `url(data:image/jpeg;base64,${gradient})`,
+          backgroundSize: "1200px 630px",
           color: "#eef4ff",
           display: "flex",
           flexDirection: "column",
@@ -47,7 +60,7 @@ export default async function Image({
             fontSize: 24,
             letterSpacing: "0.16em",
             textTransform: "uppercase",
-            color: "#9fb0ce",
+            color: "#dbe7ff",
             display: "flex",
             alignItems: "center",
             gap: 28,
@@ -78,7 +91,7 @@ export default async function Image({
             }}
           >
             <span>{t.hero.line1}</span>
-            <span style={{ color: "#8ec1ff" }}>
+            <span style={{ color: "#b9d6ff" }}>
               {t.hero.line2}
             </span>
           </div>
@@ -92,7 +105,7 @@ export default async function Image({
             fontSize: 22,
             letterSpacing: "0.14em",
             textTransform: "uppercase",
-            color: "#9fb0ce",
+            color: "#dbe7ff",
           }}
         >
           <span>{t.hero.based}</span>
@@ -102,7 +115,12 @@ export default async function Image({
     ),
     size,
   );
-}
 
-// generateImageMetadata isn't used, but `generateStaticParams` from the
-// parent layout already tells Next what to pre-render for [lang].
+  // The gradient's grain makes a PNG of 1.5 MB, more than chat apps will load.
+  const jpeg = await sharp(await card.arrayBuffer())
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toBuffer();
+  return new Response(new Uint8Array(jpeg), {
+    headers: { "Content-Type": contentType },
+  });
+}
