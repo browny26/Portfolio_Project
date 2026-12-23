@@ -6,7 +6,7 @@ import { contactSubjects } from "@/i18n/types";
 import { owner } from "@/site";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Languages from "./Languages";
-import { Roll } from "./motion/Text";
+import { Arrow, Roll } from "./motion/Text";
 
 const MAX_MESSAGE = 1000;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -218,6 +218,17 @@ export default function ContactContent() {
                 {owner.email}
               </a>
               <CopyEmail />
+            </div>
+            <div className="contact-mail">
+              <p className="mono" aria-hidden="true">
+                LinkedIn
+              </p>
+              <a
+                href="https://linkedin.com/in/luisa-cerin"
+                aria-label="LinkedIn, luisa-cerin"
+              >
+                <span className="link">luisa-cerin</span> <Arrow />
+              </a>
             </div>
           </div>
         </div>
